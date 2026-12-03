@@ -342,7 +342,7 @@ export default function QuestionEngine({
   };
 
   return (
-    <div className="bg-white border border-slate-200 rounded-3xl p-6 md:p-8 shadow-sm flex flex-col gap-6 font-sans">
+    <div className="bg-white border border-slate-200 rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 shadow-sm flex flex-col gap-5 sm:gap-6 font-sans">
       {/* Header & Metadata Badge */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
         <div>
@@ -825,11 +825,11 @@ export default function QuestionEngine({
       )}
 
       {/* Submit / Score Action Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 pt-5 border-t border-slate-100">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-5 border-t border-slate-100">
         <button
           onClick={evaluateAnswer}
           disabled={isScoring}
-          className="px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-black shadow-md shadow-indigo-500/20 transition-all active:scale-95 flex items-center gap-2 cursor-pointer"
+          className="w-full sm:w-auto justify-center px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-black shadow-md shadow-indigo-500/20 transition-all active:scale-95 flex items-center gap-2 cursor-pointer"
         >
           {isScoring ? (
             <>

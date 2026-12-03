@@ -36,7 +36,7 @@ export default function StudyPlan() {
       </div>
 
       {!generated ? (
-        <div className="bg-white border border-[#e8ecf4] rounded-[24px] p-8 lg:p-10 shadow-xs max-w-2xl">
+        <div className="bg-white border border-[#e8ecf4] rounded-[24px] p-5 sm:p-8 lg:p-10 shadow-xs max-w-2xl">
           <div className="space-y-8">
             <div>
               <label className="flex items-center justify-between mb-4">
@@ -61,7 +61,7 @@ export default function StudyPlan() {
               <label className="flex items-center gap-2 text-base font-bold text-slate-900 mb-4">
                 <Calendar className="w-5 h-5 text-indigo-600"/> Preparation Timeframe
               </label>
-              <div className="grid grid-cols-4 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 {[2, 4, 8, 16].map(w => (
                   <button 
                     key={w}

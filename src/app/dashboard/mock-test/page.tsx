@@ -343,13 +343,13 @@ export default function MockTest() {
   return (
     <div className="space-y-6 text-slate-900 font-sans">
       {/* Top Header */}
-      <div className="flex items-center justify-between border-b border-slate-200/60 pb-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/60 pb-5">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 bg-indigo-50 border border-indigo-100 rounded-2xl text-indigo-600 shadow-2xs">
+          <div className="p-2.5 bg-indigo-50 border border-indigo-100 rounded-2xl text-indigo-600 shadow-2xs shrink-0">
             <FileText className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-2xl font-black text-slate-900 tracking-tight">Full Mock Exams</h1>
+            <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Full Mock Exams</h1>
             <p className="text-slate-500 text-xs font-semibold mt-0.5">Official Pearson PTE Academic 2-Hour Exam Simulations with Voice Scoring</p>
           </div>
         </div>
@@ -399,7 +399,7 @@ export default function MockTest() {
                   Experience a complete PTE exam simulation with authentic microphone recording, oral fluency evaluation, and Pearson scorecards.
                 </p>
 
-                <div className="flex items-center gap-4 text-xs font-bold text-slate-500 mb-6 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                <div className="flex flex-wrap items-center gap-3 text-xs font-bold text-slate-500 mb-6 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
                   <span className="flex items-center gap-1.5">
                     <Clock className="w-3.5 h-3.5 text-slate-400" /> {test.duration}
                   </span>
@@ -680,7 +680,7 @@ export default function MockTest() {
             ) : (
               /* Writing / Non-speaking Text Response Box */
               <div className="space-y-2">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider">
                     Type Your Response
                   </span>
@@ -719,14 +719,14 @@ export default function MockTest() {
           </div>
 
           {/* Bottom Actions Bar */}
-          <div className="flex justify-between items-center pt-2">
+          <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3 pt-2">
             <span className="text-xs font-bold text-slate-500">
               Difficulty: <span className="text-slate-900 font-extrabold">{currentQ?.difficulty || 'Medium'}</span>
             </span>
 
             <button 
               onClick={handleNextQuestion}
-              className="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs rounded-xl shadow-md transition-all flex items-center gap-2 cursor-pointer active:scale-95"
+              className="w-full sm:w-auto justify-center px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs rounded-xl shadow-md transition-all flex items-center gap-2 cursor-pointer active:scale-95"
             >
               {currentQuestionIndex === activeTest.questions.length - 1 ? 'Finish & Generate Scorecard' : 'Next Question'} <ArrowRight className="w-4 h-4" />
             </button>

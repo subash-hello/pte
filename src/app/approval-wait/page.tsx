@@ -43,11 +43,11 @@ export default function ApprovalWaitPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] text-slate-900 flex flex-col justify-center items-center p-6 relative overflow-hidden">
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-indigo-500/10 rounded-full blur-[130px] pointer-events-none" />
+    <div className="min-h-dvh bg-[#f8fafc] text-slate-900 flex flex-col justify-center items-center p-4 sm:p-6 relative overflow-x-hidden">
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[360px] sm:w-[600px] h-[360px] sm:h-[600px] bg-indigo-500/10 rounded-full blur-[130px] pointer-events-none" />
 
       {/* Brand Header */}
-      <div className="mb-8 z-10">
+      <div className="mb-6 sm:mb-8 z-10">
         <Link href="/" className="flex items-center gap-2.5">
           <div className="w-10 h-10 rounded-xl bg-[#0b0f19] flex items-center justify-center shadow-sm">
             <Sparkles className="w-5 h-5 text-white" />
@@ -61,7 +61,7 @@ export default function ApprovalWaitPage() {
       <motion.div
         initial={{ opacity: 0, scale: 0.96 }}
         animate={{ opacity: 1, scale: 1 }}
-        className="max-w-md w-full bg-white border-2 border-[#0b0f19] rounded-3xl p-8 text-center relative z-10 shadow-[6px_6px_0px_#0b0f19]"
+        className="max-w-md w-full bg-white border-2 border-[#0b0f19] rounded-3xl p-5 sm:p-8 text-center relative z-10 shadow-[4px_4px_0px_#0b0f19] sm:shadow-[6px_6px_0px_#0b0f19]"
       >
         <div className="w-16 h-16 rounded-2xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center mx-auto mb-5 relative">
           <Clock className="w-8 h-8 animate-pulse" />
@@ -135,9 +135,10 @@ export default function ApprovalWaitPage() {
             )}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full py-3.5 px-6 rounded-xl bg-[#10b981] hover:bg-emerald-500 text-slate-950 font-black text-xs flex items-center justify-center gap-2 transition-all border-2 border-[#0b0f19] shadow-[3px_3px_0px_#0b0f19]"
+            className="w-full py-3.5 px-4 sm:px-6 rounded-xl bg-[#10b981] hover:bg-emerald-500 text-slate-950 font-black text-xs flex items-center justify-center gap-2 transition-all border-2 border-[#0b0f19] shadow-[3px_3px_0px_#0b0f19]"
           >
-            <MessageCircle className="w-4 h-4" /> Message Admin on WhatsApp (+977 976-3876490)
+            <MessageCircle className="w-4 h-4 shrink-0" />
+            <span>Message Admin on WhatsApp</span>
           </a>
 
           <button

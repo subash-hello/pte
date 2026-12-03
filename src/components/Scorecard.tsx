@@ -33,20 +33,20 @@ export default function Scorecard({
   );
 
   return (
-    <div className="bg-white border border-slate-200 rounded-3xl p-8 shadow-sm max-w-4xl mx-auto flex flex-col gap-8">
+    <div className="bg-white border border-slate-200 rounded-3xl p-5 sm:p-8 shadow-sm max-w-4xl mx-auto flex flex-col gap-6 sm:gap-8">
       {/* Header Banner */}
-      <div className="flex flex-col md:flex-row items-center justify-between gap-6 pb-6 border-b border-slate-100">
+      <div className="flex flex-col md:flex-row items-center justify-between gap-5 sm:gap-6 pb-6 border-b border-slate-100 text-center md:text-left">
         <div>
           <span className="text-xs font-bold uppercase tracking-wider text-indigo-600 px-3 py-1 bg-indigo-50 border border-indigo-100 rounded-full">
             Official PTE GSE Score Report
           </span>
-          <h1 className="text-3xl font-extrabold text-slate-900 mt-2">{testName}</h1>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">{testName}</h1>
           <p className="text-xs text-slate-500 mt-1">
             Standard 10–90 GSE Scale Performance Diagnostics
           </p>
         </div>
 
-        <div className="flex flex-col items-center justify-center bg-gradient-to-br from-indigo-600 to-purple-600 text-white rounded-2xl px-8 py-5 shadow-lg shadow-indigo-500/20">
+        <div className="w-full sm:w-auto flex flex-col items-center justify-center bg-gradient-to-br from-indigo-600 to-purple-600 text-white rounded-2xl px-8 py-5 shadow-lg shadow-indigo-500/20">
           <span className="text-xs font-bold uppercase tracking-wider text-indigo-100">Overall Score</span>
           <span className="text-5xl font-extrabold font-mono">{overallScore}</span>
           <span className="text-[10px] text-indigo-200 uppercase mt-1 font-bold">Out of 90 GSE</span>

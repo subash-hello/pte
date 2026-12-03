@@ -17,25 +17,25 @@ export default function ContactPage() {
     <div className="min-h-screen bg-[#f8fafc] text-slate-900 flex flex-col justify-between">
       <Navbar />
 
-      <main className="flex-1 pt-28 pb-24 px-4 sm:px-6 relative overflow-hidden">
-        <div className="absolute top-1/3 right-1/4 w-[500px] h-[500px] bg-indigo-500/10 rounded-full blur-[130px] pointer-events-none" />
+      <main className="flex-1 pt-16 sm:pt-24 pb-20 sm:pb-24 px-4 sm:px-6 relative overflow-x-hidden">
+        <div className="absolute top-1/3 right-1/4 w-[320px] sm:w-[500px] h-[320px] sm:h-[500px] bg-indigo-500/10 rounded-full blur-[130px] pointer-events-none" />
 
         <div className="max-w-6xl mx-auto relative z-10">
-          <div className="text-center max-w-2xl mx-auto mb-14">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-black uppercase tracking-widest mb-4">
-              <Sparkles className="w-3.5 h-3.5 text-rose-500" /> Direct Support & Branch Inquiries
+          <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-[11px] sm:text-xs font-black uppercase tracking-widest mb-4">
+              <Sparkles className="w-3.5 h-3.5 text-rose-500 shrink-0" /> Direct Support &amp; Branch Inquiries
             </div>
-            <h1 className="text-4xl sm:text-5xl font-black tracking-tight mb-4 text-slate-900 font-satoshi">
+            <h1 className="text-3xl sm:text-5xl font-black tracking-tight mb-3 sm:mb-4 text-slate-900 font-satoshi">
               Get in Touch with <span className="text-indigo-600">Master PTE AI</span>
             </h1>
-            <p className="text-slate-600 text-base font-medium">
-              Need instant Pro account activation, consultancy branch setup, or technical assistance? Reach out to our Nepal engineering & academic team.
+            <p className="text-slate-600 text-sm sm:text-base font-medium">
+              Need instant Pro account activation, consultancy branch setup, or technical assistance? Reach out to our Nepal engineering &amp; academic team.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-5 gap-8 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 sm:gap-8 items-start">
             {/* Contact Info Sidebar */}
-            <div className="lg:col-span-2 bg-[#0b0f19] text-white rounded-3xl p-8 border-2 border-[#0b0f19] shadow-[6px_6px_0px_#4f46e5] space-y-7">
+            <div className="lg:col-span-2 bg-[#0b0f19] text-white rounded-3xl p-6 sm:p-8 border-2 border-[#0b0f19] shadow-[4px_4px_0px_#4f46e5] sm:shadow-[6px_6px_0px_#4f46e5] space-y-6 sm:space-y-7">
               <div>
                 <span className="text-[10px] font-black uppercase tracking-widest text-indigo-400">
                   Viper Intelligence HQ
@@ -115,7 +115,7 @@ export default function ContactPage() {
             </div>
 
             {/* Contact Form */}
-            <div className="lg:col-span-3 bg-white border-2 border-[#0b0f19] rounded-3xl p-8 lg:p-10 shadow-[6px_6px_0px_#0b0f19]">
+            <div className="lg:col-span-3 bg-white border-2 border-[#0b0f19] rounded-3xl p-5 sm:p-8 lg:p-10 shadow-[4px_4px_0px_#0b0f19] sm:shadow-[6px_6px_0px_#0b0f19]">
               {submitted ? (
                 <div className="py-12 text-center space-y-4">
                   <div className="w-16 h-16 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center mx-auto">

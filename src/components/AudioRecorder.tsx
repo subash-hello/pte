@@ -177,8 +177,8 @@ export default function AudioRecorder({
   };
 
   return (
-    <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-xs">
-      <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-4">
+    <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100 mb-4">
         <div className="flex items-center gap-3">
           <div
             className={`w-3.5 h-3.5 rounded-full ${

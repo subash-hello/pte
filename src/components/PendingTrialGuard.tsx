@@ -44,7 +44,7 @@ export default function PendingTrialGuard({ currentQuestionIndex = 0, isOpen = f
 
   return (
     <div className="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-md flex items-center justify-center p-4">
-      <div className="bg-white rounded-3xl p-8 max-w-md w-full shadow-2xl border border-slate-200 text-slate-900 text-center space-y-6 relative">
+      <div className="bg-white rounded-3xl p-5 sm:p-8 max-w-md w-full max-h-[90dvh] overflow-y-auto shadow-2xl border border-slate-200 text-slate-900 text-center space-y-5 sm:space-y-6 relative">
         
         {onClose && (
           <button

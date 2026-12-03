@@ -312,8 +312,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         <motion.aside
           animate={{ width: isMobile ? 280 : collapsed ? 80 : 280 }}
           transition={{ duration: 0.3, ease: 'easeInOut' }}
-          className={`fixed left-0 top-0 bottom-0 z-50 bg-white/95 dark:bg-[#0a0915]/95 backdrop-blur-xl border-r border-slate-200 dark:border-border-glass flex flex-col overflow-hidden transition-all duration-300 shadow-sm ${
-            isMobile ? (mobileOpen ? 'translate-x-0' : '-translate-x-full') : 'translate-x-0'
+          className={`fixed left-0 top-0 bottom-0 z-50 max-w-[85vw] bg-white/95 dark:bg-[#0a0915]/95 backdrop-blur-xl border-r border-slate-200 dark:border-border-glass flex flex-col overflow-hidden transition-transform duration-300 shadow-sm ${
+            mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
           }`}
         >
           {/* Brand Header */}
@@ -405,25 +405,23 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </button>
 
         {/* Main Content Area */}
-        <div className={`flex-1 transition-all duration-300 ${isMobile ? 'ml-0' : collapsed ? 'ml-20' : 'ml-[280px]'}`}>
+        <div className={`flex-1 min-w-0 max-w-full transition-all duration-300 ml-0 ${collapsed ? 'lg:ml-20' : 'lg:ml-[280px]'}`}>
           {/* Top Header Bar */}
-          <header className="sticky top-0 z-30 bg-white/95 dark:bg-[#0a0915]/95 backdrop-blur-xl border-b border-slate-200 dark:border-border-glass h-16 flex items-center px-4 lg:px-6 gap-4 shadow-2xs">
-            {isMobile && (
-              <button
-                onClick={() => setMobileOpen(true)}
-                className="p-1.5 rounded-xl bg-slate-100 dark:bg-surface hover:bg-slate-200 dark:hover:bg-surface-hover border border-slate-200 dark:border-border-glass text-slate-700 dark:text-slate-300 transition-colors cursor-pointer mr-1"
-                aria-label="Open navigation"
-              >
-                <Menu className="w-5 h-5" />
-              </button>
-            )}
+          <header className="sticky top-0 z-30 bg-white/95 dark:bg-[#0a0915]/95 backdrop-blur-xl border-b border-slate-200 dark:border-border-glass h-16 flex items-center px-3 sm:px-4 lg:px-6 gap-2 sm:gap-4 shadow-2xs">
+            <button
+              onClick={() => setMobileOpen(true)}
+              className="lg:hidden p-2 rounded-xl bg-slate-100 dark:bg-surface hover:bg-slate-200 dark:hover:bg-surface-hover border border-slate-200 dark:border-border-glass text-slate-700 dark:text-slate-300 transition-colors cursor-pointer shrink-0"
+              aria-label="Open navigation"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
 
             {/* Omni-Search */}
-            <div className="flex-1">
+            <div className="flex-1 min-w-0">
               <div className="relative max-w-md">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
                 <input
-                  placeholder="Search PTE question types, mock tests, templates..."
+                  placeholder="Search PTE tasks, mock tests..."
                   value={searchQuery}
                   onChange={(e) => {
                     setSearchQuery(e.target.value);
@@ -432,7 +430,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   onFocus={() => setSearchFocused(true)}
                   onBlur={() => setTimeout(() => setSearchFocused(false), 200)}
                   onKeyDown={handleSearchKeyDown}
-                  className="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-100 dark:bg-surface border border-slate-200 dark:border-border-glass text-sm font-semibold text-slate-900 dark:text-white placeholder:text-slate-500 focus:border-indigo-600 dark:focus:border-accent transition-all"
+                  className="w-full pl-9 sm:pl-10 pr-3 sm:pr-4 py-2 rounded-xl bg-slate-100 dark:bg-surface border border-slate-200 dark:border-border-glass text-xs sm:text-sm font-semibold text-slate-900 dark:text-white placeholder:text-slate-500 focus:border-indigo-600 dark:focus:border-accent transition-all"
                 />
 
                 {/* Autocomplete Palette */}
@@ -442,7 +440,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: 10 }}
-                      className="absolute left-0 right-0 mt-2 bg-white dark:bg-[#0e0c1f] border border-slate-200 dark:border-border-glass rounded-2xl shadow-2xl overflow-hidden z-50 max-h-[320px] overflow-y-auto"
+                      className="fixed inset-x-3 top-[68px] sm:absolute sm:inset-x-0 sm:top-auto sm:mt-2 bg-white dark:bg-[#0e0c1f] border border-slate-200 dark:border-border-glass rounded-2xl shadow-2xl overflow-hidden z-50 max-h-[320px] overflow-y-auto"
                     >
                       {filteredItems.length > 0 ? (
                         <div className="p-2 space-y-1">
@@ -487,14 +485,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             </div>
 
             {/* Right Topbar Widgets */}
-            <div className="flex items-center gap-3 sm:gap-4">
+            <div className="flex items-center gap-2 sm:gap-4 shrink-0">
               {/* Daily Streak Flame */}
               <div
                 onClick={() => showToast(`🔥 ${streak}-day PTE study streak active! Keep going!`)}
-                className="flex items-center gap-1.5 text-sm cursor-pointer hover:scale-105 transition-transform"
+                className="flex items-center gap-1 sm:gap-1.5 text-sm cursor-pointer hover:scale-105 transition-transform"
                 title="Daily Study Streak"
               >
-                <Flame className="w-4.5 h-4.5 text-orange-500 animate-bounce" />
+                <Flame className="w-4 h-4 sm:w-4.5 sm:h-4.5 text-orange-500 animate-bounce" />
                 <span className="font-extrabold text-slate-900 dark:text-white text-xs sm:text-sm">{streak}</span>
               </div>
 
@@ -543,7 +541,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                         initial={{ opacity: 0, y: 10, scale: 0.95 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                        className="absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl bg-white dark:bg-[#0e0c1f] border border-slate-200 dark:border-border-glass shadow-2xl p-4 z-50 text-slate-900 dark:text-white"
+                        className="fixed inset-x-3 top-[68px] sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-96 rounded-2xl bg-white dark:bg-[#0e0c1f] border border-slate-200 dark:border-border-glass shadow-2xl p-4 z-50 text-slate-900 dark:text-white"
                       >
                         <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-border-glass mb-3">
                           <span className="text-xs font-extrabold uppercase tracking-wider text-slate-500">PTE Updates</span>
@@ -660,7 +658,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           </header>
 
           {/* Children / Dashboard Content */}
-          <main className="p-4 sm:p-6 lg:p-8">
+          <main className="p-3.5 sm:p-6 lg:p-8 pb-24 sm:pb-10 max-w-full overflow-x-hidden">
             {children}
           </main>
         </div>
@@ -678,7 +676,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="relative w-full max-w-md p-6 rounded-3xl bg-white dark:bg-[#0e0c1f] border border-slate-200 dark:border-border-glass shadow-2xl text-slate-900 dark:text-white z-10"
+              className="relative w-full max-w-md max-h-[90dvh] overflow-y-auto p-5 sm:p-6 rounded-3xl bg-white dark:bg-[#0e0c1f] border border-slate-200 dark:border-border-glass shadow-2xl text-slate-900 dark:text-white z-10"
             >
               <div className="flex justify-between items-center pb-4 border-b border-slate-200 dark:border-border-glass mb-4">
                 <h3 className="font-extrabold text-base flex items-center gap-2 text-slate-900 dark:text-white">

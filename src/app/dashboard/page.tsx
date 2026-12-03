@@ -339,14 +339,14 @@ function DashboardContent() {
       {/* Mock Tests Hub */}
       {!activeMockId && !activeQuestion && activeTab === "mock" && (
         <div className="flex flex-col gap-6">
-          <div className="flex items-center justify-between bg-white dark:bg-surface p-6 rounded-2xl border border-slate-200 dark:border-border-glass shadow-xs">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-surface p-5 sm:p-6 rounded-2xl border border-slate-200 dark:border-border-glass shadow-xs">
             <div>
-              <h2 className="text-2xl font-extrabold text-slate-900 dark:text-white">30 Full-Length Timed Mock Tests</h2>
+              <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">30 Full-Length Timed Mock Tests</h2>
               <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">Official Pearson format with instant 10–90 GSE scoring diagnostics.</p>
             </div>
             <Link
               href="/dashboard/mock-test"
-              className="px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-xs hover:bg-indigo-700 transition-all"
+              className="w-full sm:w-auto text-center px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-xs hover:bg-indigo-700 transition-all shrink-0"
             >
               Enter Mock Test Suite →
             </Link>
@@ -365,7 +365,7 @@ function DashboardContent() {
 
       {/* Diagnostic Test Quick Link */}
       {!activeMockId && !activeQuestion && activeTab === "diagnostic" && (
-        <div className="bg-white dark:bg-surface p-8 rounded-3xl border border-slate-200 dark:border-border-glass text-center max-w-xl mx-auto space-y-4 shadow-xs">
+        <div className="bg-white dark:bg-surface p-5 sm:p-8 rounded-3xl border border-slate-200 dark:border-border-glass text-center max-w-xl mx-auto space-y-4 shadow-xs">
           <div className="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-accent/15 border border-indigo-200 dark:border-accent/30 text-indigo-600 dark:text-accent flex items-center justify-center mx-auto text-xl font-bold">
             ✨
           </div>

@@ -344,3 +344,39 @@ h1, h2, h3, h4, h5, h6 {
 .stat-card-label {
   font-weight: 700;
 }
+
+/* ===== Global Responsive & Touch Device Safeguards ===== */
+html,
+body {
+  max-width: 100vw;
+  overflow-x: clip;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Prevent iOS Safari input auto-zoom on narrow mobile screens while preserving desktop sizing */
+@media screen and (max-width: 640px) {
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="tel"],
+  input[type="number"],
+  input[type="date"],
+  input[type="search"],
+  select,
+  textarea {
+    font-size: max(16px, 0.875rem);
+  }
+}

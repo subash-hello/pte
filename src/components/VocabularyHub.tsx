@@ -42,10 +42,10 @@ export default function VocabularyHub() {
       </div>
 
       {/* Subtabs */}
-      <div className="flex gap-2 border-b border-slate-200 pb-2">
+      <div className="flex gap-2 overflow-x-auto border-b border-slate-200 pb-2 scrollbar-thin">
         <button
           onClick={() => setSubTab("awl")}
-          className={`px-4 py-2 rounded-xl text-xs font-bold ${
+          className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap ${
             subTab === "awl"
               ? "bg-amber-500 text-slate-950 shadow-sm"
               : "text-slate-600 hover:bg-slate-100"
@@ -55,7 +55,7 @@ export default function VocabularyHub() {
         </button>
         <button
           onClick={() => setSubTab("collocations")}
-          className={`px-4 py-2 rounded-xl text-xs font-bold ${
+          className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap ${
             subTab === "collocations"
               ? "bg-amber-500 text-slate-950 shadow-sm"
               : "text-slate-600 hover:bg-slate-100"
@@ -65,7 +65,7 @@ export default function VocabularyHub() {
         </button>
         <button
           onClick={() => setSubTab("homophones")}
-          className={`px-4 py-2 rounded-xl text-xs font-bold ${
+          className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap ${
             subTab === "homophones"
               ? "bg-amber-500 text-slate-950 shadow-sm"
               : "text-slate-600 hover:bg-slate-100"

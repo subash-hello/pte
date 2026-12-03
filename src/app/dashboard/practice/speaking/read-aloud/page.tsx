@@ -128,7 +128,7 @@ export default function ReadAloudPage() {
       </div>
 
       {/* Main Practice Area */}
-      <div className="bg-white border border-[#e8ecf4] rounded-[24px] p-8 lg:p-10 shadow-xs relative overflow-hidden">
+      <div className="bg-white border border-[#e8ecf4] rounded-[24px] p-5 sm:p-8 lg:p-10 shadow-xs relative overflow-hidden">
         <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-indigo-500 via-sky-400 to-emerald-500"></div>
         
         <div className="flex flex-col items-center mb-8">
@@ -177,7 +177,7 @@ export default function ReadAloudPage() {
 
           {phase === 'result' && score && (
             <div className="w-full flex flex-col items-center">
-              <div className="grid grid-cols-3 gap-5 w-full max-w-2xl mb-8">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-5 w-full max-w-2xl mb-6 sm:mb-8">
                 <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-5 flex flex-col items-center justify-center">
                   <span className="text-slate-500 text-xs font-bold uppercase mb-1">Content</span>
                   <span className="text-3xl font-mono font-black text-emerald-600">{score.content}<span className="text-sm text-slate-400">/5</span></span>

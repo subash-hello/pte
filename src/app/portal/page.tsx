@@ -7,47 +7,47 @@ import { motion } from 'framer-motion';
 
 export default function AccessGatewayPage() {
   return (
-    <div className="min-h-screen bg-[#f8fafc] text-slate-900 flex flex-col justify-between relative overflow-hidden p-6">
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] bg-indigo-500/10 rounded-full blur-[140px] pointer-events-none" />
+    <div className="min-h-dvh bg-[#f8fafc] text-slate-900 flex flex-col justify-between relative overflow-x-hidden p-4 sm:p-6">
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[360px] sm:w-[700px] h-[360px] sm:h-[700px] bg-indigo-500/10 rounded-full blur-[140px] pointer-events-none" />
 
       {/* Top Header */}
-      <header className="max-w-6xl w-full mx-auto flex items-center justify-between py-4 z-10">
+      <header className="max-w-6xl w-full mx-auto flex flex-wrap items-center justify-between gap-3 py-3 sm:py-4 z-10">
         <Link href="/" className="flex items-center gap-2.5 group">
-          <div className="w-10 h-10 rounded-xl bg-[#0b0f19] flex items-center justify-center shadow-sm">
+          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#0b0f19] flex items-center justify-center shadow-sm shrink-0">
             <Sparkles className="w-5 h-5 text-white" />
           </div>
-          <span className="font-extrabold text-xl tracking-tight text-slate-900 font-satoshi">
+          <span className="font-extrabold text-lg sm:text-xl tracking-tight text-slate-900 font-satoshi">
             Master PTE <span className="text-[#e11d48]">AI</span>
           </span>
         </Link>
         <Link
           href="/"
-          className="text-xs font-extrabold text-slate-600 hover:text-slate-900 transition-colors bg-white px-4 py-2 rounded-xl border border-slate-200 shadow-2xs"
+          className="text-xs font-extrabold text-slate-600 hover:text-slate-900 transition-colors bg-white px-3.5 sm:px-4 py-2 rounded-xl border border-slate-200 shadow-2xs"
         >
-          ← Back to Homepage
+          ← Back to Home
         </Link>
       </header>
 
       {/* Main Content */}
-      <main className="max-w-4xl w-full mx-auto my-auto py-12 z-10">
-        <div className="text-center mb-12">
-          <span className="px-3.5 py-1.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-black uppercase tracking-widest">
+      <main className="max-w-4xl w-full mx-auto my-auto py-8 sm:py-12 z-10">
+        <div className="text-center mb-8 sm:mb-12">
+          <span className="px-3.5 py-1.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-[11px] sm:text-xs font-black uppercase tracking-widest">
             Unified Authentication Gateway
           </span>
-          <h1 className="text-3xl sm:text-5xl font-black tracking-tight mt-4 mb-3 text-slate-900 font-satoshi">
+          <h1 className="text-2xl sm:text-5xl font-black tracking-tight mt-4 mb-3 text-slate-900 font-satoshi">
             Select Your Access Portal
           </h1>
-          <p className="text-slate-600 text-sm sm:text-base max-w-xl mx-auto font-medium">
-            Choose your role below to sign in to the Student Practice Engine or the Consultancy & System Admin Command Center.
+          <p className="text-slate-600 text-xs sm:text-base max-w-xl mx-auto font-medium">
+            Choose your role below to sign in to the Student Practice Engine or the Consultancy &amp; System Admin Command Center.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
           {/* Student Portal Card */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="bg-white border-2 border-[#0b0f19] rounded-3xl p-8 flex flex-col justify-between transition-all shadow-[6px_6px_0px_#0b0f19]"
+            className="bg-white border-2 border-[#0b0f19] rounded-3xl p-5 sm:p-8 flex flex-col justify-between transition-all shadow-[4px_4px_0px_#0b0f19] sm:shadow-[6px_6px_0px_#0b0f19]"
           >
             <div>
               <div className="flex items-center justify-between mb-6">
@@ -94,7 +94,7 @@ export default function AccessGatewayPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="bg-white border-2 border-[#0b0f19] rounded-3xl p-8 flex flex-col justify-between transition-all shadow-[6px_6px_0px_#ea580c]"
+            className="bg-white border-2 border-[#0b0f19] rounded-3xl p-5 sm:p-8 flex flex-col justify-between transition-all shadow-[4px_4px_0px_#ea580c] sm:shadow-[6px_6px_0px_#ea580c]"
           >
             <div>
               <div className="flex items-center justify-between mb-6">

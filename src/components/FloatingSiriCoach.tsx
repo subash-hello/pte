@@ -174,7 +174,7 @@ export default function FloatingSiriCoach() {
 
   return (
     <AnimatePresence>
-      <div className="fixed bottom-6 right-6 z-[100] flex flex-col items-end gap-4">
+      <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-[100] flex flex-col items-end gap-3 sm:gap-4">
         {/* Expanded Subtitle / Coach Dialog */}
         <AnimatePresence>
           {isOpen && (transcript || aiResponse) && (
@@ -182,8 +182,8 @@ export default function FloatingSiriCoach() {
               initial={{ opacity: 0, y: 20, scale: 0.95 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 20, scale: 0.95 }}
-              className={`w-[320px] md:w-[420px] p-4 rounded-3xl glass-strong border border-border-glass shadow-2xl backdrop-blur-2xl transition-all ${
-                isExpanded ? 'h-[360px] overflow-y-auto' : 'max-h-[160px] overflow-hidden'
+              className={`w-[calc(100vw-2rem)] max-w-[340px] md:max-w-[420px] p-4 rounded-3xl glass-strong border border-border-glass shadow-2xl backdrop-blur-2xl transition-all ${
+                isExpanded ? 'h-[320px] sm:h-[360px] overflow-y-auto' : 'max-h-[160px] overflow-hidden'
               }`}
             >
               <div className="flex justify-between items-start mb-2">
@@ -243,7 +243,7 @@ export default function FloatingSiriCoach() {
               repeat: state !== 'idle' ? Infinity : 0,
               duration: state === 'listening' ? 1.5 : state === 'speaking' ? 0.8 : state === 'thinking' ? 2 : 0.3
             }}
-            className={`relative w-14 h-14 rounded-full flex items-center justify-center border-2 shadow-2xl overflow-hidden backdrop-blur-md z-10 ${
+            className={`relative w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center border-2 shadow-2xl overflow-hidden backdrop-blur-md z-10 ${
               state === 'listening' ? 'border-cyan-300 bg-black/40' :
               state === 'thinking' ? 'border-purple-400 bg-black/40' :
               state === 'speaking' ? 'border-emerald-300 bg-black/40' :

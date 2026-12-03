@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { 
   LayoutDashboard, GitBranch, Users, FileText, Folder, BookMarked, Eye,
-  Settings, HelpCircle, LogOut, Menu, X, Search, Bell, Sparkles, ChevronLeft,
+  Settings, HelpCircle, LogOut, Menu, X, Search, Bell, Sparkles, ChevronLeft, ChevronRight,
   Shield, Database, Building2, ChevronDown, Flame
 } from 'lucide-react';
 import clsx from 'clsx';
@@ -86,8 +86,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   }
 
   return (
-    <div suppressHydrationWarning className="min-h-screen bg-[#f4f5fa] text-slate-900 flex flex-col font-sans">
-      <div className="flex-1 flex min-w-0 h-screen overflow-hidden">
+    <div suppressHydrationWarning className="min-h-dvh bg-[#f4f5fa] text-slate-900 flex flex-col font-sans">
+      <div className="flex-1 flex min-w-0 h-dvh overflow-hidden">
         {/* Mobile Sidebar Overlay */}
         <AnimatePresence>
           {sidebarOpen && (
@@ -104,8 +104,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         {/* Left Sidebar matching masterieltsai.com */}
         <div 
           className={clsx(
-            "fixed inset-y-0 left-0 z-50 bg-white border-r border-[#e8ecf4] transform transition-all duration-300 ease-in-out lg:translate-x-0 lg:static lg:block flex flex-col h-screen shadow-xs relative",
-            collapsed ? "w-20" : "w-[265px]",
+            "fixed inset-y-0 left-0 z-50 max-w-[85vw] bg-white border-r border-[#e8ecf4] transform transition-all duration-300 ease-in-out lg:translate-x-0 lg:static flex flex-col h-dvh shadow-xs",
+            collapsed ? "w-[265px] lg:w-20" : "w-[265px]",
             sidebarOpen ? "translate-x-0" : "-translate-x-full"
           )}
         >
@@ -115,7 +115,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-purple-600 flex items-center justify-center shadow-md shrink-0">
                 <Sparkles className="w-4 h-4 text-white" />
               </div>
-              {!collapsed && (
+              {(!collapsed || sidebarOpen) && (
                 <span className="text-lg font-black tracking-tight text-slate-900 font-satoshi">
                   Master PTE <span className="text-rose-600">AI</span>
                 </span>
@@ -123,7 +123,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             </Link>
             <button 
               onClick={() => setSidebarOpen(false)}
-              className="lg:hidden text-slate-400 hover:text-slate-900"
+              className="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-slate-900 hover:bg-slate-100"
             >
               <X className="h-5 w-5" />
             </button>
@@ -136,7 +136,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 <div className="w-8 h-8 rounded-full bg-indigo-600 flex items-center justify-center text-white font-bold text-xs shadow-sm shrink-0">
                   {userSession?.name ? userSession.name.charAt(0).toUpperCase() : 'A'}
                 </div>
-                {!collapsed && (
+                {(!collapsed || sidebarOpen) && (
                   <div className="min-w-0">
                     <h4 className="text-xs font-extrabold text-slate-900 leading-tight truncate">{userSession?.name || 'Super Admin'}</h4>
                     <p className="text-[10px] font-bold text-indigo-600 flex items-center gap-1 mt-0.5">
@@ -145,15 +145,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                   </div>
                 )}
               </div>
-              {!collapsed && (
-                <button 
-                  onClick={() => setCollapsed(!collapsed)}
-                  className="w-5 h-5 rounded-full bg-slate-900 text-white flex items-center justify-center shadow-xs shrink-0 hover:bg-indigo-600 transition-colors cursor-pointer"
-                  title="Collapse Sidebar"
-                >
-                  <ChevronLeft className="w-3 h-3" />
-                </button>
-              )}
+              <button 
+                onClick={() => setCollapsed(!collapsed)}
+                className="hidden lg:flex w-5 h-5 rounded-full bg-slate-900 text-white items-center justify-center shadow-xs shrink-0 hover:bg-indigo-600 transition-colors cursor-pointer"
+                title={collapsed ? "Expand Sidebar" : "Collapse Sidebar"}
+              >
+                {collapsed ? <ChevronRight className="w-3 h-3" /> : <ChevronLeft className="w-3 h-3" />}
+              </button>
             </div>
           </div>
 
@@ -175,8 +173,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                   )}
                   title={collapsed ? item.name : undefined}
                 >
-                  <item.icon className={clsx("h-4 w-4 shrink-0", collapsed ? "mx-auto" : "mr-3", isActive ? "text-indigo-600" : "text-slate-400")} />
-                  {!collapsed && <span>{item.name}</span>}
+                  <item.icon className={clsx("h-4 w-4 shrink-0", collapsed && !sidebarOpen ? "lg:mx-auto mr-3" : "mr-3", isActive ? "text-indigo-600" : "text-slate-400")} />
+                  {(!collapsed || sidebarOpen) && <span>{item.name}</span>}
                 </Link>
               );
             })}
@@ -186,32 +184,34 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <div className="p-3 border-t border-slate-100 shrink-0 space-y-1">
             <Link 
               href="/admin/settings" 
+              onClick={() => setSidebarOpen(false)}
               className="flex items-center gap-3 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 rounded-xl transition-colors"
             >
               <Settings className="w-4 h-4 text-slate-400 shrink-0" />
-              {!collapsed && <span>Settings</span>}
+              {(!collapsed || sidebarOpen) && <span>Settings</span>}
             </Link>
             <Link 
               href="/admin/help" 
+              onClick={() => setSidebarOpen(false)}
               className="flex items-center gap-3 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 rounded-xl transition-colors"
             >
               <HelpCircle className="w-4 h-4 text-slate-400 shrink-0" />
-              {!collapsed && <span>Help</span>}
+              {(!collapsed || sidebarOpen) && <span>Help</span>}
             </Link>
             <button 
               onClick={handleLogout}
               className="flex w-full items-center gap-3 px-3 py-2 text-xs font-bold text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors cursor-pointer"
             >
               <LogOut className="w-4 h-4 text-slate-400 shrink-0" />
-              {!collapsed && <span>Logout</span>}
+              {(!collapsed || sidebarOpen) && <span>Logout</span>}
             </button>
           </div>
         </div>
 
         {/* Main Content Area */}
-        <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
+        <div className="flex-1 flex flex-col min-w-0 h-dvh overflow-hidden">
           {/* Topbar matching masterieltsai.com */}
-          <header className="h-16 flex items-center justify-between px-4 sm:px-6 lg:px-8 bg-[#f4f5fa] shrink-0 z-30 pt-2">
+          <header className="h-16 flex items-center justify-between px-3.5 sm:px-6 lg:px-8 bg-[#f4f5fa] shrink-0 z-30 pt-2 gap-2">
             <div className="flex items-center flex-1">
               <button
                 onClick={() => setSidebarOpen(true)}
@@ -285,7 +285,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                         initial={{ opacity: 0, y: 10, scale: 0.95 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                        className="absolute right-0 top-full mt-2 w-64 bg-white rounded-2xl border border-slate-200 shadow-xl p-3 z-50 text-slate-900 space-y-2"
+                        className="absolute right-0 top-full mt-2 w-64 max-w-[calc(100vw-2rem)] bg-white rounded-2xl border border-slate-200 shadow-xl p-3 z-50 text-slate-900 space-y-2"
                       >
                         <div className="px-3 py-2 border-b border-slate-100">
                           <p className="text-xs font-black text-slate-900 truncate">{userSession?.name || 'Administrator'}</p>

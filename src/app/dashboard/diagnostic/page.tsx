@@ -404,39 +404,40 @@ export default function DiagnosticPage() {
           </div>
 
           {stage === 'test' && (
-            <div className="flex items-center gap-3">
-              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 font-mono text-xs font-bold shadow-2xs">
-                <Clock className="w-4 h-4 text-amber-600" />
-                <span>Timer: {formatTime(secondsLeft)}</span>
+            <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+              <div className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 font-mono text-[11px] sm:text-xs font-bold shadow-2xs">
+                <Clock className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-600 shrink-0" />
+                <span>{formatTime(secondsLeft)}</span>
               </div>
               <button
                 onClick={handleFinishDiagnostic}
                 disabled={isSubmitting}
-                className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs shadow-xs transition-all cursor-pointer flex items-center gap-1.5"
+                className="px-3 sm:px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs shadow-xs transition-all cursor-pointer flex items-center gap-1.5"
               >
                 {isSubmitting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
-                <span>Finish & Score</span>
+                <span className="hidden sm:inline">Finish &amp; Score</span>
+                <span className="sm:hidden">Finish</span>
               </button>
             </div>
           )}
         </div>
       </header>
 
-      <main className="max-w-4xl mx-auto px-4 sm:px-6 pt-8">
+      <main className="max-w-4xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8">
         {/* ========================================================================= */}
         {/* SCREEN 1: INTRO SCREEN */}
         {/* ========================================================================= */}
         {stage === 'intro' && (
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
-            <div className="bg-white rounded-[28px] border border-[#e8ecf4] p-8 md:p-10 shadow-sm text-center space-y-4">
-              <div className="w-16 h-16 rounded-2xl bg-indigo-50 border border-indigo-100 text-indigo-600 flex items-center justify-center mx-auto shadow-2xs">
-                <Brain className="w-8 h-8" />
+            <div className="bg-white rounded-3xl sm:rounded-[28px] border border-[#e8ecf4] p-5 sm:p-8 md:p-10 shadow-sm text-center space-y-4">
+              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-indigo-50 border border-indigo-100 text-indigo-600 flex items-center justify-center mx-auto shadow-2xs">
+                <Brain className="w-7 h-7 sm:w-8 sm:h-8" />
               </div>
               <div className="max-w-xl mx-auto">
-                <span className="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full border border-indigo-100">
+                <span className="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full border border-indigo-100">
                   Adaptive Baseline Evaluation
                 </span>
-                <h2 className="text-3xl font-black text-slate-900 tracking-tight mt-3">
+                <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mt-3">
                   Pearson PTE Academic 15-Minute Diagnostic Test
                 </h2>
                 <p className="text-xs text-slate-500 font-semibold leading-relaxed mt-2">
@@ -446,7 +447,7 @@ export default function DiagnosticPage() {
               </div>
 
               {/* 5-Skill Highlights Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-5 gap-3 pt-6 text-left">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-4 sm:pt-6 text-left">
                 {modules.map((m, idx) => {
                   const Icon = m.icon;
                   return (
@@ -608,16 +609,16 @@ export default function DiagnosticPage() {
 
                   <div className="py-4">
                     {speakingPhase === 'idle' && (
-                      <div className="flex items-center justify-center gap-3">
+                      <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
                         <button
                           onClick={startPrep}
-                          className="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs shadow-md transition-all flex items-center gap-2 cursor-pointer"
+                          className="w-full sm:w-auto justify-center px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs shadow-md transition-all flex items-center gap-2 cursor-pointer"
                         >
                           <Clock className="w-4 h-4" /> Start Preparation (25s)
                         </button>
                         <button
                           onClick={startRecording}
-                          className="px-5 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs shadow-md transition-all flex items-center gap-2 cursor-pointer"
+                          className="w-full sm:w-auto justify-center px-5 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs shadow-md transition-all flex items-center gap-2 cursor-pointer"
                         >
                           <Mic className="w-4 h-4" /> Record Now
                         </button>

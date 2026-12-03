@@ -36,10 +36,10 @@ export default function TemplatesHub() {
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-2 border-b border-slate-200 pb-2">
+      <div className="flex gap-2 overflow-x-auto pb-2 border-b border-slate-200 scrollbar-thin">
         <button
           onClick={() => setActiveTab("di")}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+          className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
             activeTab === "di"
               ? "bg-indigo-600 text-white shadow-sm"
               : "text-slate-600 hover:bg-slate-100"
@@ -49,7 +49,7 @@ export default function TemplatesHub() {
         </button>
         <button
           onClick={() => setActiveTab("essay")}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+          className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
             activeTab === "essay"
               ? "bg-indigo-600 text-white shadow-sm"
               : "text-slate-600 hover:bg-slate-100"
@@ -59,7 +59,7 @@ export default function TemplatesHub() {
         </button>
         <button
           onClick={() => setActiveTab("retell")}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+          className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
             activeTab === "retell"
               ? "bg-indigo-600 text-white shadow-sm"
               : "text-slate-600 hover:bg-slate-100"
@@ -69,7 +69,7 @@ export default function TemplatesHub() {
         </button>
         <button
           onClick={() => setActiveTab("sst")}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+          className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
             activeTab === "sst"
               ? "bg-indigo-600 text-white shadow-sm"
               : "text-slate-600 hover:bg-slate-100"
@@ -84,9 +84,9 @@ export default function TemplatesHub() {
       {/* 1. Describe Image */}
       {activeTab === "di" && diTemplate && (
         <div className="flex flex-col gap-6">
-          <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs flex flex-col gap-4">
-            <div className="flex justify-between items-center">
-              <h3 className="text-base font-bold text-slate-900">{diTemplate.title}</h3>
+          <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 shadow-xs flex flex-col gap-4">
+            <div className="flex flex-wrap justify-between items-center gap-2">
+              <h3 className="text-sm sm:text-base font-bold text-slate-900">{diTemplate.title}</h3>
               <button
                 onClick={() => copyToClipboard(diTemplate.templateText)}
                 className="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-indigo-600 border border-slate-200 flex items-center gap-1.5"
@@ -112,9 +112,9 @@ export default function TemplatesHub() {
 
       {/* 2. Universal Essay Template */}
       {activeTab === "essay" && essayTemplate && (
-        <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs flex flex-col gap-5">
-          <div className="flex justify-between items-center">
-            <h3 className="text-base font-bold text-slate-900">{essayTemplate.title}</h3>
+        <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 shadow-xs flex flex-col gap-5">
+          <div className="flex flex-wrap justify-between items-center gap-2">
+            <h3 className="text-sm sm:text-base font-bold text-slate-900">{essayTemplate.title}</h3>
             <button
               onClick={() => copyToClipboard(essayTemplate.fullTemplate)}
               className="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-indigo-600 border border-slate-200"

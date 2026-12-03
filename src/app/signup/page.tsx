@@ -134,13 +134,13 @@ export default function SignupPage() {
   if (!mounted) return null;
 
   return (
-    <div suppressHydrationWarning className="min-h-screen bg-[#f4f5fa] text-[#0f172a] flex flex-col justify-center items-center py-12 px-4 sm:px-6 font-sans selection:bg-indigo-600 selection:text-white relative overflow-hidden">
+    <div suppressHydrationWarning className="min-h-dvh bg-[#f4f5fa] text-[#0f172a] flex flex-col justify-center items-center py-10 pb-24 sm:py-12 px-4 sm:px-6 font-sans selection:bg-indigo-600 selection:text-white relative overflow-x-hidden">
       {/* Subtle Radial Violet Glow matching masterieltsai.com */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[650px] h-[650px] bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[360px] sm:w-[650px] h-[360px] sm:h-[650px] bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
 
       <div className="w-full max-w-[460px] relative z-10">
         {/* Top Brand Header */}
-        <div className="text-center mb-6">
+        <div className="text-center mb-5 sm:mb-6">
           <Link href="/" className="inline-flex items-center gap-2.5 group">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-purple-600 flex items-center justify-center text-white shadow-md shadow-indigo-500/25">
               <Sparkles className="w-5 h-5 text-white" />
@@ -150,12 +150,12 @@ export default function SignupPage() {
             </span>
           </Link>
 
-          <h1 className="mt-5 text-3xl font-black text-slate-900 tracking-tight font-satoshi">Create Your Account</h1>
+          <h1 className="mt-4 sm:mt-5 text-2xl sm:text-3xl font-black text-slate-900 tracking-tight font-satoshi">Create Your Account</h1>
           <p className="mt-1 text-xs text-slate-500 font-semibold">Start your AI-powered PTE journey today</p>
         </div>
 
         {/* 3-Step Indicator Bar matching masterieltsai.com */}
-        <div className="flex items-center justify-center gap-2 mb-6">
+        <div className="flex items-center justify-center gap-1.5 sm:gap-2 mb-6">
           {[
             { num: 1, label: 'Account' },
             { num: 2, label: 'PTE Info' },
@@ -164,14 +164,14 @@ export default function SignupPage() {
             const isActive = step === s.num;
             const isDone = step > s.num;
             return (
-              <div key={s.num} className="flex items-center gap-2">
+              <div key={s.num} className="flex items-center gap-1.5 sm:gap-2">
                 <button
                   type="button"
                   onClick={() => {
                     if (isDone) setStep(s.num as 1 | 2 | 3);
                   }}
                   className={clsx(
-                    'px-3.5 py-1.5 rounded-full text-xs font-extrabold flex items-center gap-1.5 transition-all',
+                    'px-2.5 sm:px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-extrabold flex items-center gap-1.5 transition-all whitespace-nowrap',
                     isActive
                       ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/25'
                       : isDone
@@ -180,14 +180,14 @@ export default function SignupPage() {
                   )}
                 >
                   <span className={clsx(
-                    'w-4 h-4 rounded-full text-[10px] flex items-center justify-center font-black',
+                    'w-4 h-4 rounded-full text-[10px] flex items-center justify-center font-black shrink-0',
                     isActive ? 'bg-white/20 text-white' : isDone ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-500'
                   )}>
                     {isDone ? <Check className="w-2.5 h-2.5" /> : s.num}
                   </span>
                   <span>{s.label}</span>
                 </button>
-                {idx < 2 && <div className="w-5 h-0.5 bg-slate-200 rounded-full" />}
+                {idx < 2 && <div className="w-2.5 sm:w-5 h-0.5 bg-slate-200 rounded-full shrink-0" />}
               </div>
             );
           })}
@@ -277,10 +277,10 @@ export default function SignupPage() {
             </div>
 
             {/* Consultancy Toggle Box matching masterieltsai.com */}
-            <div className="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-2xs space-y-3">
-              <div className="flex items-center justify-between">
+            <div className="bg-white border border-slate-200/90 rounded-2xl p-3.5 sm:p-4 shadow-2xs space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2 text-xs font-bold text-slate-700">
-                  <Building2 className="w-4 h-4 text-indigo-600" />
+                  <Building2 className="w-4 h-4 text-indigo-600 shrink-0" />
                   <span>Are you from a consultancy?</span>
                 </div>
                 <div className="flex items-center gap-1.5">
@@ -437,21 +437,21 @@ export default function SignupPage() {
             </div>
 
             <div className="bg-slate-50 rounded-2xl p-4 border border-slate-200/80 space-y-2 text-xs">
-              <div className="flex justify-between">
-                <span className="text-slate-500 font-semibold">Candidate Name:</span>
-                <span className="font-extrabold text-slate-900">{name}</span>
+              <div className="flex justify-between gap-3">
+                <span className="text-slate-500 font-semibold shrink-0">Candidate Name:</span>
+                <span className="font-extrabold text-slate-900 truncate text-right">{name}</span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500 font-semibold">Email:</span>
-                <span className="font-bold text-slate-800">{email}</span>
+              <div className="flex justify-between gap-3">
+                <span className="text-slate-500 font-semibold shrink-0">Email:</span>
+                <span className="font-bold text-slate-800 truncate text-right">{email}</span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500 font-semibold">Target Score:</span>
-                <span className="font-extrabold text-indigo-600">{pteGoal}+ GSE Score</span>
+              <div className="flex justify-between gap-3">
+                <span className="text-slate-500 font-semibold shrink-0">Target Score:</span>
+                <span className="font-extrabold text-indigo-600 text-right">{pteGoal}+ GSE Score</span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500 font-semibold">Consultancy / Branch:</span>
-                <span className="font-mono font-extrabold text-emerald-700">
+              <div className="flex justify-between gap-3">
+                <span className="text-slate-500 font-semibold shrink-0">Consultancy / Branch:</span>
+                <span className="font-mono font-extrabold text-emerald-700 text-right">
                   {fromConsultancy && branchCode ? `Code: ${branchCode}` : 'Direct Student Portal'}
                 </span>
               </div>

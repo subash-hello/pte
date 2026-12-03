@@ -92,6 +92,7 @@ export default function NotebookView() {
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [isEditing, setIsEditing] = useState<boolean>(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [mobileShowNote, setMobileShowNote] = useState<boolean>(false);
 
   // Load saved notes from LocalStorage
   useEffect(() => {
@@ -136,6 +137,7 @@ export default function NotebookView() {
     saveNotesToStorage(updated);
     setSelectedNote(newNote);
     setIsEditing(true);
+    setMobileShowNote(true);
   };
 
   const handleDeleteNote = (id: string) => {
@@ -143,6 +145,7 @@ export default function NotebookView() {
     saveNotesToStorage(updated);
     if (selectedNote?.id === id) {
       setSelectedNote(updated.length > 0 ? updated[0] : null);
+      setMobileShowNote(false);
     }
   };
 
@@ -181,31 +184,31 @@ export default function NotebookView() {
   const categories = ["All", "Pinned", "Templates", "Speaking", "Writing", "Reading", "Listening", "Vocabulary", "General"];
 
   return (
-    <div className="flex flex-col h-[calc(100vh-120px)] max-w-6xl mx-auto bg-white border border-slate-200 rounded-3xl shadow-sm overflow-hidden">
+    <div className="flex flex-col h-[calc(100dvh-135px)] min-h-[520px] max-w-6xl mx-auto bg-white border border-slate-200 rounded-2xl sm:rounded-3xl shadow-sm overflow-hidden">
       {/* Top Header Bar */}
-      <div className="bg-slate-900 text-white p-5 flex items-center justify-between border-b border-slate-800">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center text-xl font-bold shadow-md">
+      <div className="bg-slate-900 text-white p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-800">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center text-lg sm:text-xl font-bold shadow-md shrink-0">
             📖
           </div>
-          <div>
-            <h2 className="text-base font-bold text-slate-100">Candidate PTE Notebook</h2>
-            <p className="text-xs text-slate-400 mt-0.5">Study Notes, Templates, Cheat Sheets & Personal Revisions</p>
+          <div className="min-w-0">
+            <h2 className="text-sm sm:text-base font-bold text-slate-100 truncate">Candidate PTE Notebook</h2>
+            <p className="text-[11px] sm:text-xs text-slate-400 mt-0.5 truncate">Study Notes, Templates, Cheat Sheets &amp; Revisions</p>
           </div>
         </div>
 
         <button
           onClick={handleCreateNewNote}
-          className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-md shadow-indigo-500/20 transition-all active:scale-95 flex items-center gap-1.5"
+          className="px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-md shadow-indigo-500/20 transition-all active:scale-95 flex items-center gap-1.5 shrink-0"
         >
-          <span>+ Add New Note</span>
+          <span>+ New Note</span>
         </button>
       </div>
 
       {/* Main Split Body */}
       <div className="flex-1 flex flex-col md:flex-row min-h-0 overflow-hidden">
-        {/* Left Sidebar: Notes List */}
-        <div className="w-full md:w-80 border-r border-slate-200 flex flex-col bg-slate-50/50">
+        {/* Left Sidebar: Notes List (full screen on mobile when mobileShowNote is false) */}
+        <div className={`${mobileShowNote ? "hidden md:flex" : "flex"} w-full md:w-80 border-r border-slate-200 flex-col bg-slate-50/50 min-h-0 flex-1 md:flex-none`}>
           {/* Search Bar */}
           <div className="p-3 border-b border-slate-200 bg-white">
             <input
@@ -237,7 +240,7 @@ export default function NotebookView() {
           {/* Notes Item Cards List */}
           <div className="flex-1 overflow-y-auto p-3 space-y-2">
             {filteredNotes.length === 0 ? (
-              <div className="text-center py-8 text-xs text-slate-400 font-medium">No notes found. Click "+ Add New Note" above!</div>
+              <div className="text-center py-8 text-xs text-slate-400 font-medium">No notes found. Click &quot;+ New Note&quot; above!</div>
             ) : (
               filteredNotes.map((n) => {
                 const isSelected = selectedNote?.id === n.id;
@@ -247,6 +250,7 @@ export default function NotebookView() {
                     onClick={() => {
                       setSelectedNote(n);
                       setIsEditing(false);
+                      setMobileShowNote(true);
                     }}
                     className={`p-3.5 rounded-2xl border transition-all cursor-pointer flex flex-col justify-between gap-2 ${
                       isSelected
@@ -273,25 +277,34 @@ export default function NotebookView() {
         </div>
 
         {/* Right Pane: Note Editor & Reader View */}
-        <div className="flex-1 flex flex-col bg-white overflow-hidden">
+        <div className={`${mobileShowNote ? "flex" : "hidden md:flex"} flex-1 flex-col bg-white overflow-hidden min-h-0`}>
           {selectedNote ? (
-            <div className="flex-1 flex flex-col p-6 overflow-y-auto">
+            <div className="flex-1 flex flex-col p-4 sm:p-6 overflow-y-auto">
+              {/* Mobile Back Button */}
+              <button
+                type="button"
+                onClick={() => setMobileShowNote(false)}
+                className="md:hidden self-start mb-3 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1"
+              >
+                ← Back to All Notes
+              </button>
+
               {/* Note Header & Action Buttons */}
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4 mb-4">
-                <div className="flex items-center gap-2 flex-1">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4 mb-4">
+                <div className="flex items-center gap-2 flex-1 min-w-0">
                   {isEditing ? (
                     <input
                       type="text"
                       value={selectedNote.title}
                       onChange={(e) => handleUpdateNote("title", e.target.value)}
-                      className="text-lg font-extrabold text-slate-900 bg-slate-100 border border-slate-300 rounded-xl px-3 py-1.5 flex-1 focus:outline-none focus:border-indigo-500"
+                      className="text-base sm:text-lg font-extrabold text-slate-900 bg-slate-100 border border-slate-300 rounded-xl px-3 py-1.5 flex-1 min-w-0 focus:outline-none focus:border-indigo-500"
                     />
                   ) : (
-                    <h2 className="text-xl font-extrabold text-slate-900">{selectedNote.title}</h2>
+                    <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 break-words">{selectedNote.title}</h2>
                   )}
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                   <button
                     onClick={() => handleTogglePin(selectedNote.id)}
                     className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors ${

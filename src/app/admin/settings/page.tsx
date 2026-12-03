@@ -66,9 +66,9 @@ export default function AdminSettingsPage() {
         </Link>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-5 sm:gap-6">
         {/* Left Settings Sidebar */}
-        <div className="md:col-span-1 space-y-1.5">
+        <div className="md:col-span-1 flex md:flex-col gap-1.5 overflow-x-auto pb-1 md:pb-0 scrollbar-thin">
           {[
             { id: 'profile', icon: User, label: 'Admin Profile' },
             { id: 'security', icon: Shield, label: 'Access Control' },
@@ -79,16 +79,16 @@ export default function AdminSettingsPage() {
               key={item.id}
               onClick={() => setActiveTab(item.id)}
               className={clsx(
-                'w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-bold transition-all',
+                'flex items-center gap-2.5 md:gap-3 px-3.5 sm:px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap md:w-full transition-all',
                 activeTab === item.id
                   ? 'bg-slate-900 text-white shadow-xs'
-                  : 'text-slate-600 hover:bg-white hover:text-slate-900 border border-transparent hover:border-slate-200'
+                  : 'text-slate-600 hover:bg-white hover:text-slate-900 border border-transparent hover:border-slate-200 bg-white md:bg-transparent'
               )}
             >
-              <item.icon className="w-4 h-4" /> {item.label}
+              <item.icon className="w-4 h-4 shrink-0" /> {item.label}
             </button>
           ))}
-          <div className="pt-3 mt-3 border-t border-slate-200">
+          <div className="hidden md:block pt-3 mt-3 border-t border-slate-200">
             <button
               onClick={() => {
                 clearSession();
@@ -104,16 +104,16 @@ export default function AdminSettingsPage() {
         {/* Right Settings Content */}
         <div className="md:col-span-3 space-y-6">
           {activeTab === 'profile' && (
-            <div className="bg-white border border-[#e8ecf4] rounded-[24px] p-6 lg:p-8 shadow-xs">
+            <div className="bg-white border border-[#e8ecf4] rounded-[24px] p-5 sm:p-6 lg:p-8 shadow-xs">
               <h2 className="text-lg font-extrabold text-slate-900 mb-6">Administrator Details</h2>
 
-              <div className="flex items-center gap-6 mb-8">
-                <div className="w-16 h-16 rounded-2xl bg-indigo-600 flex items-center justify-center text-xl font-black text-white shadow-md">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6 mb-8">
+                <div className="w-16 h-16 rounded-2xl bg-indigo-600 flex items-center justify-center text-xl font-black text-white shadow-md shrink-0">
                   {name ? name.charAt(0).toUpperCase() : 'A'}
                 </div>
-                <div>
+                <div className="min-w-0">
                   <h3 className="text-base font-extrabold text-slate-900">{name}</h3>
-                  <p className="text-xs text-slate-500 font-semibold mt-0.5">
+                  <p className="text-xs text-slate-500 font-semibold mt-0.5 break-all">
                     {email} • {currentUser?.role === 'branch_admin' ? `Branch Admin (${currentUser?.branch})` : 'Super Admin Role'}
                   </p>
                   <span className="inline-block mt-2 px-2.5 py-0.5 bg-emerald-50 text-emerald-700 font-extrabold text-[10px] rounded-full border border-emerald-200">
@@ -171,17 +171,17 @@ export default function AdminSettingsPage() {
           )}
 
           {activeTab === 'system' && (
-            <div className="bg-white border border-[#e8ecf4] rounded-[24px] p-6 lg:p-8 shadow-xs space-y-4">
+            <div className="bg-white border border-[#e8ecf4] rounded-[24px] p-5 sm:p-6 lg:p-8 shadow-xs space-y-4">
               <h2 className="text-lg font-extrabold text-slate-900">Supabase Cloud Database Status</h2>
-              <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <span className="w-3 h-3 rounded-full bg-emerald-500 animate-pulse" />
-                  <div>
+              <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <span className="w-3 h-3 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+                  <div className="min-w-0">
                     <div className="text-xs font-black text-emerald-950">Connected to Supabase Cloud</div>
-                    <div className="text-[11px] font-semibold text-emerald-700">https://oomkgkvkfnpejkpxcvrp.supabase.co</div>
+                    <div className="text-[11px] font-semibold text-emerald-700 break-all">https://oomkgkvkfnpejkpxcvrp.supabase.co</div>
                   </div>
                 </div>
-                <span className="px-2.5 py-1 rounded-full bg-white text-emerald-700 text-[10px] font-black border border-emerald-200">
+                <span className="px-2.5 py-1 rounded-full bg-white text-emerald-700 text-[10px] font-black border border-emerald-200 shrink-0">
                   ACTIVE
                 </span>
               </div>

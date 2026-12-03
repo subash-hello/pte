@@ -106,22 +106,22 @@ Click one of the suggested topics below or ask me anything about the software or
   };
 
   return (
-    <div className="flex flex-col h-[calc(100vh-120px)] max-w-5xl mx-auto bg-white border border-slate-200 rounded-3xl shadow-sm overflow-hidden">
+    <div className="flex flex-col h-[calc(100dvh-135px)] min-h-[480px] max-w-5xl mx-auto bg-white border border-slate-200 rounded-2xl sm:rounded-3xl shadow-sm overflow-hidden">
       {/* Top Header */}
-      <div className="bg-slate-900 text-white p-5 flex items-center justify-between border-b border-slate-800">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center text-xl font-bold shadow-md">
+      <div className="bg-slate-900 text-white p-3.5 sm:p-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-800">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center text-lg sm:text-xl font-bold shadow-md shrink-0">
             🤖
           </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-base font-bold text-slate-100">PTE AI Master Coach</h2>
-              <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-sm sm:text-base font-bold text-slate-100">PTE AI Master Coach</h2>
+              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
-                Software Expert • Gemini 2.5 Flash
+                Gemini 2.5 Flash
               </span>
             </div>
-            <p className="text-xs text-slate-400 mt-0.5">Complete Knowledge of All 20 Question Types, 30 Mock Exams & 1,000+ Items</p>
+            <p className="text-[11px] sm:text-xs text-slate-400 mt-0.5 truncate">Complete Knowledge of All 20 Question Types, 30 Mock Exams &amp; 1,000+ Items</p>
           </div>
         </div>
 
@@ -136,16 +136,16 @@ Click one of the suggested topics below or ask me anything about the software or
               },
             ])
           }
-          className="text-xs font-semibold text-slate-400 hover:text-rose-400 px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 transition-colors"
+          className="text-xs font-semibold text-slate-400 hover:text-rose-400 px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 transition-colors shrink-0"
         >
           Clear History
         </button>
       </div>
 
       {/* Preset Suggested Prompts */}
-      <div className="p-3 bg-slate-50 border-b border-slate-200 flex items-center gap-2 overflow-x-auto scrollbar-thin">
-        <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider whitespace-nowrap ml-2">
-          Suggested Topics:
+      <div className="p-2.5 sm:p-3 bg-slate-50 border-b border-slate-200 flex items-center gap-2 overflow-x-auto scrollbar-thin">
+        <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider whitespace-nowrap ml-1 sm:ml-2">
+          Topics:
         </span>
         {suggestedPrompts.map((p, idx) => (
           <button
@@ -159,20 +159,20 @@ Click one of the suggested topics below or ask me anything about the software or
       </div>
 
       {/* Messages Stream */}
-      <div className="flex-1 overflow-y-auto p-6 space-y-4 bg-slate-50/50">
+      <div className="flex-1 overflow-y-auto p-3.5 sm:p-6 space-y-4 bg-slate-50/50">
         {messages.map((m) => (
           <div
             key={m.id}
-            className={`flex ${m.sender === "user" ? "justify-end" : "justify-start"} items-start gap-3`}
+            className={`flex ${m.sender === "user" ? "justify-end" : "justify-start"} items-start gap-2 sm:gap-3`}
           >
             {m.sender === "tutor" && (
-              <div className="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center text-sm font-bold shadow-xs shrink-0 mt-1">
+              <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs sm:text-sm font-bold shadow-xs shrink-0 mt-1">
                 🤖
               </div>
             )}
 
             <div
-              className={`max-w-2xl rounded-2xl p-5 shadow-xs text-xs leading-relaxed ${
+              className={`max-w-[85%] sm:max-w-2xl rounded-2xl p-3.5 sm:p-5 shadow-xs text-xs leading-relaxed break-words ${
                 m.sender === "user"
                   ? "bg-indigo-600 text-white font-medium rounded-tr-none"
                   : "bg-white border border-slate-200 text-slate-900 rounded-tl-none"
@@ -220,7 +220,7 @@ Click one of the suggested topics below or ask me anything about the software or
       </div>
 
       {/* Input Form Bar */}
-      <div className="p-4 bg-white border-t border-slate-200 flex items-center gap-3">
+      <div className="p-3 sm:p-4 bg-white border-t border-slate-200 flex items-center gap-2 sm:gap-3">
         <input
           type="text"
           value={inputQuery}
@@ -228,16 +228,16 @@ Click one of the suggested topics below or ask me anything about the software or
           onKeyDown={(e) => {
             if (e.key === "Enter") handleSendMessage();
           }}
-          placeholder="Ask PTE AI Tutor anything about software features, question types, or exam strategies..."
-          className="flex-1 bg-slate-100 border border-slate-200 rounded-xl px-4 py-3 text-xs text-slate-900 focus:outline-none focus:border-indigo-500 focus:bg-white transition-all font-medium"
+          placeholder="Ask PTE AI Tutor anything..."
+          className="flex-1 min-w-0 bg-slate-100 border border-slate-200 rounded-xl px-3.5 sm:px-4 py-2.5 sm:py-3 text-xs text-slate-900 focus:outline-none focus:border-indigo-500 focus:bg-white transition-all font-medium"
         />
 
         <button
           onClick={() => handleSendMessage()}
           disabled={!inputQuery.trim() || isLoading}
-          className="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white text-xs font-bold shadow-md shadow-indigo-500/20 transition-all active:scale-95 flex items-center gap-1.5"
+          className="px-4 sm:px-6 py-2.5 sm:py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white text-xs font-bold shadow-md shadow-indigo-500/20 transition-all active:scale-95 flex items-center gap-1.5 shrink-0"
         >
-          <span>Send Query</span>
+          <span>Send</span>
           <span className="text-sm">→</span>
         </button>
       </div>

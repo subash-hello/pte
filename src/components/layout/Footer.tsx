@@ -27,13 +27,13 @@ export default function Footer() {
   };
 
   return (
-    <footer className="bg-[#0b0f19] text-white pt-20 pb-12 border-t border-slate-800 relative">
-      <div className="max-w-7xl mx-auto px-6 lg:px-12">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12 mb-16">
+    <footer className="bg-[#0b0f19] text-white pt-14 sm:pt-20 pb-24 sm:pb-14 border-t border-slate-800 relative">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-12 mb-12 sm:mb-16">
           {/* Brand & Mission */}
           <div className="lg:col-span-5">
-            <Link href="/" className="inline-flex items-center gap-2.5 mb-6 group">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-purple-600 flex items-center justify-center text-white font-black text-sm shadow-md">
+            <Link href="/" className="inline-flex items-center gap-2.5 mb-5 sm:mb-6 group">
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-purple-600 flex items-center justify-center text-white font-black text-sm shadow-md shrink-0">
                 <Sparkles className="w-4 h-4" />
               </div>
               <span className="text-xl font-black tracking-tight text-white">
@@ -57,17 +57,17 @@ export default function Footer() {
               </div>
               <div className="flex items-center gap-2">
                 <Mail className="w-3.5 h-3.5 text-purple-400 shrink-0" />
-                <span>support@masterpteai.com</span>
+                <span className="break-all">support@masterpteai.com</span>
               </div>
             </div>
           </div>
 
           {/* Links Columns */}
-          <div className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-8">
+          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-8">
             {Object.entries(footerLinks).map(([title, links]) => (
               <div key={title}>
-                <h4 className="text-xs font-extrabold tracking-wider uppercase mb-5 text-indigo-400">{title}</h4>
-                <ul className="flex flex-col gap-3">
+                <h4 className="text-xs font-extrabold tracking-wider uppercase mb-4 sm:mb-5 text-indigo-400">{title}</h4>
+                <ul className="flex flex-col gap-2.5 sm:gap-3">
                   {links.map((link) => (
                     <li key={link.name}>
                       <Link
@@ -85,12 +85,12 @@ export default function Footer() {
         </div>
 
         {/* Bottom Bar */}
-        <div className="flex flex-col md:flex-row items-center justify-between pt-8 border-t border-slate-800/80 gap-4">
+        <div className="flex flex-col md:flex-row items-center justify-between pt-8 border-t border-slate-800/80 gap-4 text-center md:text-left">
           <p className="text-slate-500 text-xs font-semibold">
             © {new Date().getFullYear()} Master PTE AI · Engineered by Subash Bhandari &amp; Rohan Aacharya. All rights reserved.
           </p>
 
-          <div className="flex items-center gap-6">
+          <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6">
             <Link href="/privacy" className="text-slate-400 hover:text-white text-xs font-semibold transition-colors">Privacy Policy</Link>
             <Link href="/terms" className="text-slate-400 hover:text-white text-xs font-semibold transition-colors">Terms of Service</Link>
             <Link href="/admin-login" className="text-indigo-400 hover:text-white text-xs font-extrabold transition-colors">Admin Console</Link>
@@ -103,9 +103,9 @@ export default function Footer() {
         href="https://wa.me/9779763876490"
         target="_blank"
         rel="noopener noreferrer"
-        className="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xs shadow-lg shadow-emerald-500/30 flex items-center gap-2 transition-all hover:scale-105"
+        className="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-50 px-3.5 sm:px-4 py-2.5 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xs shadow-lg shadow-emerald-500/30 flex items-center gap-2 transition-all hover:scale-105"
       >
-        <MessageCircle className="w-4 h-4 fill-white" />
+        <MessageCircle className="w-4 h-4 fill-white shrink-0" />
         <span>Chat with Admin</span>
       </a>
     </footer>

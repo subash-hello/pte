@@ -164,13 +164,13 @@ export default function LoginPage() {
   if (!mounted) return null;
 
   return (
-    <div className="min-h-screen bg-[#f4f5fa] relative overflow-hidden flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 font-sans selection:bg-indigo-600 selection:text-white">
+    <div className="min-h-dvh bg-[#f4f5fa] relative overflow-x-hidden flex flex-col justify-center py-10 pb-24 sm:py-12 px-4 sm:px-6 lg:px-8 font-sans selection:bg-indigo-600 selection:text-white">
       {/* Subtle Radial Violet Glow matching masterieltsai.com */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[360px] sm:w-[600px] h-[360px] sm:h-[600px] bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
 
-      <div className="sm:mx-auto sm:w-full sm:max-w-[440px] relative z-10">
+      <div className="mx-auto w-full max-w-[440px] relative z-10">
         {/* Brand Top Header */}
-        <div className="text-center mb-6">
+        <div className="text-center mb-5 sm:mb-6">
           <Link href="/" className="inline-flex items-center gap-2.5 group">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-purple-600 flex items-center justify-center text-white shadow-md shadow-indigo-500/25">
               <Sparkles className="w-5 h-5 text-white" />
@@ -182,16 +182,16 @@ export default function LoginPage() {
         </div>
 
         {/* Top Bar: STUDENT PORTAL + Staff & Admin Sign In */}
-        <div className="flex items-center justify-between mb-4 px-1">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-4 px-1">
           <span className="text-[11px] font-black uppercase tracking-widest text-indigo-600">
             STUDENT PORTAL
           </span>
           <Link
             href="/admin-login"
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 hover:border-indigo-300 text-[11px] font-extrabold text-slate-700 hover:text-indigo-600 shadow-2xs transition-all"
+            className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full bg-white border border-slate-200 hover:border-indigo-300 text-[11px] font-extrabold text-slate-700 hover:text-indigo-600 shadow-2xs transition-all"
           >
-            <Lock className="w-3 h-3 text-amber-500" />
-            <span>Staff & Admin Sign In</span>
+            <Lock className="w-3 h-3 text-amber-500 shrink-0" />
+            <span>Staff &amp; Admin Sign In</span>
           </Link>
         </div>
 
@@ -357,7 +357,7 @@ export default function LoginPage() {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-white w-full max-w-md rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-2xl relative"
+              className="bg-white w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-3xl p-5 sm:p-8 border border-slate-200 shadow-2xl relative"
             >
               <button
                 onClick={() => setShowResetModal(false)}

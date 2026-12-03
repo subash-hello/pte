@@ -540,14 +540,14 @@ function AdminCommandCenterInner() {
       </AnimatePresence>
 
       {/* Top Header & 9-Tab Bar matching masterieltsai.com/admin */}
-      <div className="bg-white rounded-[24px] p-6 border border-[#e8ecf4] shadow-2xs space-y-5">
+      <div className="bg-white rounded-[24px] p-4 sm:p-6 border border-[#e8ecf4] shadow-2xs space-y-4 sm:space-y-5">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-2.5 mb-1">
-              <div className="w-9 h-9 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-center text-indigo-600">
+              <div className="w-9 h-9 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-center text-indigo-600 shrink-0">
                 <Shield className="w-5 h-5" />
               </div>
-              <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight font-satoshi">
+              <h1 className="text-xl sm:text-3xl font-black text-slate-900 tracking-tight font-satoshi">
                 Admin Command Center
               </h1>
               {isBranchAdmin && (
@@ -1025,10 +1025,10 @@ function AdminCommandCenterInner() {
                 {pendingUsers.map((student) => (
                   <div
                     key={student._id || student.id}
-                    className="p-4 rounded-2xl bg-slate-50/70 border border-amber-200/80 flex items-center justify-between gap-4"
+                    className="p-4 rounded-2xl bg-slate-50/70 border border-amber-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4"
                   >
                     <div className="min-w-0 space-y-1">
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <h4 className="text-xs font-black text-slate-900 truncate">{student.name}</h4>
                         <span className="px-2 py-0.5 bg-indigo-50 text-indigo-700 font-extrabold text-[9px] rounded-md border border-indigo-100 uppercase">
                           {student.targetScore || '79+ GSE'}
@@ -1043,16 +1043,16 @@ function AdminCommandCenterInner() {
                       </p>
                     </div>
 
-                    <div className="flex items-center gap-2 shrink-0">
+                    <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto">
                       <button
                         onClick={() => handleAuthorizeUser(student._id || student.id)}
-                        className="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xs shadow-2xs transition-colors flex items-center gap-1 cursor-pointer"
+                        className="flex-1 sm:flex-none justify-center px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xs shadow-2xs transition-colors flex items-center gap-1 cursor-pointer"
                       >
                         <Check className="w-3.5 h-3.5" /> Accept
                       </button>
                       <button
                         onClick={() => handleDeclineUser(student._id || student.id)}
-                        className="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-extrabold text-xs transition-colors flex items-center gap-1 cursor-pointer"
+                        className="flex-1 sm:flex-none justify-center px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-extrabold text-xs transition-colors flex items-center gap-1 cursor-pointer"
                       >
                         <X className="w-3.5 h-3.5" /> Decline
                       </button>
@@ -1064,9 +1064,9 @@ function AdminCommandCenterInner() {
           </div>
 
           {/* User Directory Table matching masterieltsai.com */}
-          <div className="bg-white border border-[#e8ecf4] rounded-[24px] p-6 shadow-2xs space-y-5">
+          <div className="bg-white border border-[#e8ecf4] rounded-[24px] p-4 sm:p-6 shadow-2xs space-y-5">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-              <div className="relative flex-1 max-w-md">
+              <div className="relative flex-1 lg:max-w-md">
                 <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
@@ -1077,12 +1077,12 @@ function AdminCommandCenterInner() {
                 />
               </div>
 
-              <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
+              <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 text-xs font-bold">
                 {!isBranchAdmin && (
                   <select
                     value={userBranchFilter}
                     onChange={(e) => setUserBranchFilter(e.target.value)}
-                    className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-700"
+                    className="w-full sm:w-auto bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-700"
                   >
                     <option value="All">All Branches</option>
                     {branches.map(b => (
@@ -1094,7 +1094,7 @@ function AdminCommandCenterInner() {
                 <select
                   value={userRoleFilter}
                   onChange={(e) => setUserRoleFilter(e.target.value)}
-                  className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-700"
+                  className="w-full sm:w-auto bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-700"
                 >
                   <option value="All">All Roles</option>
                   <option value="student">Student</option>
@@ -1105,7 +1105,7 @@ function AdminCommandCenterInner() {
                 <select
                   value={userStatusFilter}
                   onChange={(e) => setUserStatusFilter(e.target.value)}
-                  className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-700"
+                  className="w-full sm:w-auto bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-700"
                 >
                   <option value="All">All Statuses</option>
                   <option value="approved">Approved</option>
@@ -1118,7 +1118,7 @@ function AdminCommandCenterInner() {
                     setCreateForm(prev => ({ ...prev, role: 'student' }));
                     setIsCreateUserOpen(true);
                   }}
-                  className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-extrabold flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
+                  className="col-span-2 sm:col-span-1 justify-center px-4 py-2.5 sm:py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-extrabold flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
                 >
                   <UserPlus className="w-4 h-4" />
                   <span>+ Create User Account</span>
@@ -1126,8 +1126,111 @@ function AdminCommandCenterInner() {
               </div>
             </div>
 
-            {/* Full Directory Table */}
-            <div className="overflow-x-auto">
+            {/* Mobile & Tablet User Cards (< lg) */}
+            <div className="lg:hidden space-y-3">
+              {filteredUsers.map((user) => {
+                const uId = user._id || user.id;
+                const cleanPhone = (user.phone || '').replace(/[^0-9]/g, '');
+                const daysLeft = Number(user.accessDurationDays) || 30;
+                return (
+                  <div key={uId} className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3 text-xs">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="w-9 h-9 rounded-full bg-indigo-600 text-white font-black text-xs flex items-center justify-center shrink-0">
+                          {(user.name || 'U').charAt(0).toUpperCase()}
+                        </div>
+                        <div className="min-w-0">
+                          <div className="font-extrabold text-slate-900 truncate">{user.name}</div>
+                          <div className="text-[11px] text-slate-500 font-medium truncate">{user.email}</div>
+                        </div>
+                      </div>
+                      <span className={clsx(
+                        'px-2 py-0.5 rounded-lg text-[10px] font-black uppercase border shrink-0',
+                        user.role === 'super_admin'
+                          ? 'bg-rose-50 text-rose-700 border-rose-200'
+                          : user.role === 'branch_admin'
+                          ? 'bg-purple-50 text-purple-700 border-purple-200'
+                          : 'bg-white text-slate-700 border-slate-200'
+                      )}>
+                        {user.role}
+                      </span>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-700 text-[10px] font-bold">
+                        🏢 {user.branch || 'Kathmandu Central'}
+                      </span>
+                      {user.branchCode && (
+                        <span className="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 font-mono text-[10px] font-extrabold">
+                          #{user.branchCode}
+                        </span>
+                      )}
+                      <span className={clsx(
+                        'px-2 py-0.5 rounded text-[10px] font-extrabold uppercase border',
+                        user.status === 'approved'
+                          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                          : user.status === 'pending'
+                          ? 'bg-amber-50 text-amber-700 border-amber-200'
+                          : 'bg-rose-50 text-rose-700 border-rose-200'
+                      )}>
+                        {user.status}
+                      </span>
+                      <span className="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-extrabold uppercase">
+                        {user.subscription || 'free'} ({daysLeft}d)
+                      </span>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-slate-200/70">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <button
+                          onClick={() => handleExtendValidity30Days(user)}
+                          className="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-black cursor-pointer"
+                        >
+                          +30d Validity
+                        </button>
+                        {cleanPhone && (
+                          <a
+                            href={`https://wa.me/${cleanPhone}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold"
+                          >
+                            📞 WhatsApp
+                          </a>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-1">
+                        <button
+                          onClick={() => setViewingProgressUser(user)}
+                          className="p-1.5 bg-white border border-slate-200 text-indigo-600 rounded-lg cursor-pointer"
+                          title="Scorecard"
+                        >
+                          <BarChart2 className="w-4 h-4" />
+                        </button>
+                        <button
+                          onClick={() => setEditingUser(user)}
+                          className="p-1.5 bg-white border border-slate-200 text-slate-600 rounded-lg cursor-pointer"
+                          title="Edit User"
+                        >
+                          <Edit3 className="w-4 h-4" />
+                        </button>
+                        <button
+                          onClick={() => handleDeleteUser(uId)}
+                          className="p-1.5 bg-white border border-slate-200 text-rose-600 rounded-lg cursor-pointer"
+                          title="Delete User"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Full Directory Table (Desktop lg+) */}
+            <div className="hidden lg:block overflow-x-auto">
               <table className="w-full text-left border-collapse min-w-[980px]">
                 <thead>
                   <tr className="border-b border-slate-200 text-[10px] font-black uppercase tracking-wider text-slate-400">
@@ -1319,10 +1422,10 @@ function AdminCommandCenterInner() {
           TAB 4: REAL-TIME ACTIVITY
       ===================================================================== */}
       {activeTab === 'Real-Time Activity' && (
-        <div className="bg-white border border-[#e8ecf4] rounded-[24px] p-6 shadow-2xs space-y-4">
-          <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+        <div className="bg-white border border-[#e8ecf4] rounded-[24px] p-4 sm:p-6 shadow-2xs space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
             <div className="flex items-center gap-2">
-              <span className="w-3 h-3 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="w-3 h-3 rounded-full bg-emerald-500 animate-pulse shrink-0" />
               <h3 className="text-sm font-extrabold text-slate-900">Live Active User Sessions ({activeSessions.length})</h3>
             </div>
             <span className="text-xs font-extrabold text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-100">
@@ -1332,19 +1435,19 @@ function AdminCommandCenterInner() {
 
           <div className="space-y-3">
             {activeSessions.map((session) => (
-              <div key={session.userId} className="p-4 rounded-xl bg-slate-50 border border-slate-200/60 flex items-center justify-between text-xs font-bold">
-                <div>
-                  <h4 className="text-slate-900 font-extrabold">{session.name} <span className="text-slate-400 font-medium">({session.email})</span></h4>
+              <div key={session.userId} className="p-4 rounded-xl bg-slate-50 border border-slate-200/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs font-bold">
+                <div className="min-w-0">
+                  <h4 className="text-slate-900 font-extrabold break-words">{session.name} <span className="text-slate-400 font-medium">({session.email})</span></h4>
                   <p className="text-indigo-600 font-semibold text-[11px] mt-0.5">{session.module}</p>
                 </div>
-                <div className="flex items-center gap-4">
-                  <div className="text-right text-slate-500 text-[11px]">
+                <div className="flex items-center justify-between sm:justify-end gap-4 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-200/60">
+                  <div className="sm:text-right text-slate-500 text-[11px]">
                     <div>{session.duration}</div>
                     <div className="text-slate-400 font-mono">{session.ip} ({session.location})</div>
                   </div>
                   <button
                     onClick={() => setActiveSessions(prev => prev.filter(s => s.userId !== session.userId))}
-                    className="px-3 py-1.5 bg-rose-50 text-rose-600 hover:bg-rose-100 border border-rose-200 rounded-lg text-xs font-extrabold transition-colors cursor-pointer"
+                    className="px-3 py-1.5 bg-rose-50 text-rose-600 hover:bg-rose-100 border border-rose-200 rounded-lg text-xs font-extrabold transition-colors cursor-pointer shrink-0"
                   >
                     Disconnect
                   </button>
@@ -1359,7 +1462,7 @@ function AdminCommandCenterInner() {
           TAB 5: CONTENT (Speaking, Writing, Reading, Listening Question Bank)
       ===================================================================== */}
       {activeTab === 'Content' && (
-        <div className="bg-white border border-[#e8ecf4] rounded-[24px] p-6 shadow-2xs space-y-6">
+        <div className="bg-white border border-[#e8ecf4] rounded-[24px] p-4 sm:p-6 shadow-2xs space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
             <div>
               <h3 className="text-base font-extrabold text-slate-900">PTE Practice Content Databank (Supabase)</h3>
@@ -1367,7 +1470,7 @@ function AdminCommandCenterInner() {
             </div>
             <button
               onClick={() => setIsContentModalOpen(true)}
-              className="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-extrabold flex items-center gap-1.5 shadow-xs cursor-pointer"
+              className="w-full sm:w-auto justify-center px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-extrabold flex items-center gap-1.5 shadow-xs cursor-pointer"
             >
               <Plus className="w-4 h-4" /> Add New Question
             </button>
@@ -1391,9 +1494,9 @@ function AdminCommandCenterInner() {
           {/* Question Items Table */}
           <div className="space-y-2.5">
             {contentItems.map((item) => (
-              <div key={item._id || item.id} className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-4 text-xs">
-                <div>
-                  <div className="flex items-center gap-2">
+              <div key={item._id || item.id} className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className="px-2 py-0.5 rounded bg-indigo-100 text-indigo-700 font-mono font-black text-[10px]">
                       {item.code}
                     </span>
@@ -1404,7 +1507,7 @@ function AdminCommandCenterInner() {
                   </div>
                   <p className="text-slate-500 font-medium mt-1 line-clamp-1">{item.promptText}</p>
                 </div>
-                <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold shrink-0">
+                <span className="self-start sm:self-auto px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold shrink-0">
                   Active in Supabase
                 </span>
               </div>
@@ -1600,21 +1703,21 @@ function AdminCommandCenterInner() {
             </form>
           </div>
 
-          <div className="bg-white border border-[#e8ecf4] rounded-[24px] p-6 shadow-2xs space-y-3">
+          <div className="bg-white border border-[#e8ecf4] rounded-[24px] p-4 sm:p-6 shadow-2xs space-y-3">
             <h3 className="text-sm font-extrabold text-slate-900 pb-3 border-b border-slate-100">Live Resource Repository</h3>
             {pdfList.map((pdf) => (
-              <div key={pdf.id} className="p-4 rounded-xl bg-slate-50 border border-slate-200/60 flex items-center justify-between text-xs font-bold">
-                <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 border border-rose-100 flex items-center justify-center">
+              <div key={pdf.id} className="p-4 rounded-xl bg-slate-50 border border-slate-200/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs font-bold">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 border border-rose-100 flex items-center justify-center shrink-0">
                     <FileText className="w-5 h-5" />
                   </div>
-                  <div>
-                    <h4 className="text-slate-900 font-extrabold">{pdf.title}</h4>
+                  <div className="min-w-0">
+                    <h4 className="text-slate-900 font-extrabold break-words">{pdf.title}</h4>
                     <p className="text-[11px] text-slate-400 font-semibold">{pdf.category} • {pdf.size} • {pdf.downloads} downloads</p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center justify-end gap-2 shrink-0">
                   <button className="px-3 py-1.5 bg-indigo-50 text-indigo-600 hover:bg-indigo-100 rounded-lg text-xs font-extrabold flex items-center gap-1 cursor-pointer">
                     <Download className="w-3.5 h-3.5" /> Download
                   </button>
@@ -1745,7 +1848,7 @@ function AdminCommandCenterInner() {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-white rounded-[28px] p-6 sm:p-8 max-w-md w-full border border-slate-200 shadow-2xl space-y-5"
+              className="bg-white rounded-[28px] p-5 sm:p-8 max-w-md w-full max-h-[90dvh] overflow-y-auto border border-slate-200 shadow-2xl space-y-5"
             >
               <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                 <div>
@@ -1762,7 +1865,7 @@ function AdminCommandCenterInner() {
               <form onSubmit={handleSaveBranchQuota} className="space-y-4">
                 <div>
                   <label className="block text-xs font-extrabold text-slate-700 mb-2">Quick Quota Presets</label>
-                  <div className="grid grid-cols-4 gap-2">
+                  <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
                     {[25, 50, 100, 250, 500, 1000, 0].map((preset) => (
                       <button
                         key={preset}
@@ -1825,7 +1928,7 @@ function AdminCommandCenterInner() {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-white rounded-[28px] p-6 sm:p-8 max-w-md w-full border border-slate-200 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto"
+              className="bg-white rounded-[28px] p-5 sm:p-8 max-w-md w-full border border-slate-200 shadow-2xl space-y-4 max-h-[90dvh] overflow-y-auto"
             >
               <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                 <div>
@@ -1900,7 +2003,7 @@ function AdminCommandCenterInner() {
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <div>
                     <label className="block text-slate-700 mb-1">Phone Number</label>
                     <input
@@ -1924,8 +2027,8 @@ function AdminCommandCenterInner() {
                 </div>
 
                 {!isBranchAdmin && (
-                  <div className="grid grid-cols-3 gap-2.5">
-                    <div className="col-span-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <div className="sm:col-span-2">
                       <label className="block text-slate-700 mb-1">Branch Name</label>
                       <input
                         type="text"
@@ -1949,7 +2052,7 @@ function AdminCommandCenterInner() {
                   </div>
                 )}
 
-                <div className="grid grid-cols-2 gap-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <div>
                     <label className="block text-slate-700 mb-1">Subscription Plan</label>
                     <select
@@ -2005,7 +2108,7 @@ function AdminCommandCenterInner() {
       ===================================================================== */}
       {viewingProgressUser && (
         <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-[24px] p-6 max-w-lg w-full border border-slate-200 shadow-xl space-y-4">
+          <div className="bg-white rounded-[24px] p-5 sm:p-6 max-w-lg w-full max-h-[90dvh] overflow-y-auto border border-slate-200 shadow-xl space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div>
                 <h3 className="text-sm font-extrabold text-slate-900">{viewingProgressUser.name}&apos;s Learning Scorecard</h3>
@@ -2063,7 +2166,7 @@ function AdminCommandCenterInner() {
       ===================================================================== */}
       {editingUser && (
         <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-[24px] p-6 max-w-md w-full border border-slate-200 shadow-xl space-y-4">
+          <div className="bg-white rounded-[24px] p-5 sm:p-6 max-w-md w-full max-h-[90dvh] overflow-y-auto border border-slate-200 shadow-xl space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <h3 className="text-sm font-extrabold text-slate-900">Edit User Account</h3>
               <button onClick={() => setEditingUser(null)} className="text-slate-400 hover:text-slate-600 cursor-pointer">
@@ -2147,7 +2250,7 @@ function AdminCommandCenterInner() {
       ===================================================================== */}
       {isContentModalOpen && (
         <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-[24px] p-6 max-w-lg w-full border border-slate-200 shadow-xl space-y-4">
+          <div className="bg-white rounded-[24px] p-5 sm:p-6 max-w-lg w-full max-h-[90dvh] overflow-y-auto border border-slate-200 shadow-xl space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <h3 className="text-sm font-extrabold text-slate-900">Add Practice Question to Supabase</h3>
               <button onClick={() => setIsContentModalOpen(false)} className="text-slate-400 hover:text-slate-600 cursor-pointer">

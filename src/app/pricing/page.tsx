@@ -113,19 +113,19 @@ export default function PricingPage() {
     <div className="min-h-screen bg-[#f8fafc] text-slate-900 flex flex-col">
       <Navbar />
 
-      <main className="flex-1 pt-28 pb-24 px-4 sm:px-6 relative overflow-hidden">
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[900px] h-[420px] bg-gradient-to-tr from-indigo-500/10 via-violet-500/10 to-rose-500/5 rounded-full blur-[120px] pointer-events-none" />
+      <main className="flex-1 pt-16 sm:pt-24 pb-20 sm:pb-24 px-4 sm:px-6 relative overflow-x-hidden">
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[360px] sm:w-[900px] h-[300px] sm:h-[420px] bg-gradient-to-tr from-indigo-500/10 via-violet-500/10 to-rose-500/5 rounded-full blur-[120px] pointer-events-none" />
 
         <div className="max-w-7xl mx-auto relative z-10">
           {/* Header */}
-          <div className="text-center max-w-3xl mx-auto mb-14">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-black uppercase tracking-widest mb-5">
-              <Sparkles className="w-3.5 h-3.5 text-rose-500" /> Transparent Nepal Pricing (NPR)
+          <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-14">
+            <div className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-[11px] sm:text-xs font-black uppercase tracking-widest mb-5">
+              <Sparkles className="w-3.5 h-3.5 text-rose-500 shrink-0" /> Transparent Nepal Pricing (NPR)
             </div>
-            <h1 className="text-4xl sm:text-5xl font-black tracking-tight text-slate-900 font-satoshi leading-tight">
+            <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-slate-900 font-satoshi leading-tight">
               Invest in Your <span className="text-indigo-600">79+ PTE Score</span>
             </h1>
-            <p className="text-slate-600 text-base sm:text-lg font-medium mt-4 leading-relaxed">
+            <p className="text-slate-600 text-sm sm:text-lg font-medium mt-3 sm:mt-4 leading-relaxed">
               Choose the exact duration you need before your exam date. Instant activation via eSewa, Khalti, Fonepay, or Consultancy Branch Code.
             </p>
 
@@ -250,30 +250,30 @@ export default function PricingPage() {
           </div>
 
           {/* Consultancy Partner Banner */}
-          <div className="mt-16 bg-white border-2 border-[#0b0f19] rounded-3xl p-8 lg:p-10 shadow-[6px_6px_0px_#0b0f19] flex flex-col lg:flex-row items-center justify-between gap-6">
+          <div className="mt-14 sm:mt-16 bg-white border-2 border-[#0b0f19] rounded-3xl p-5 sm:p-8 lg:p-10 shadow-[4px_4px_0px_#0b0f19] sm:shadow-[6px_6px_0px_#0b0f19] flex flex-col lg:flex-row items-center justify-between gap-6">
             <div className="space-y-2 text-center lg:text-left">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-black uppercase tracking-wider">
-                <ShieldCheck className="w-3.5 h-3.5" /> For Consultancies & Coaching Institutes
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[10px] sm:text-[11px] font-black uppercase tracking-wider">
+                <ShieldCheck className="w-3.5 h-3.5 shrink-0" /> For Consultancies &amp; Coaching Institutes
               </div>
-              <h2 className="text-2xl font-black text-slate-900 font-satoshi">
+              <h2 className="text-xl sm:text-2xl font-black text-slate-900 font-satoshi">
                 Are You a PTE Consultancy in Nepal?
               </h2>
-              <p className="text-slate-600 text-sm font-medium max-w-2xl">
+              <p className="text-slate-600 text-xs sm:text-sm font-medium max-w-2xl">
                 Get your own dedicated Branch Admin Portal, custom Branch Code (e.g., <code className="font-mono font-bold text-indigo-600">KTM01</code>, <code className="font-mono font-bold text-indigo-600">KIEC13</code>), bulk student quota allocation, and live student score tracking.
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto shrink-0">
               <a
                 href="https://wa.me/9779763876490?text=Hello%20Master%20PTE%20AI!%20We%20want%20to%20register%20our%20consultancy%20for%20a%20Branch%20Admin%20Portal."
                 target="_blank"
                 rel="noreferrer"
-                className="px-6 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black text-xs border-2 border-[#0b0f19] shadow-[3px_3px_0px_#0b0f19] flex items-center gap-2 transition-all"
+                className="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black text-xs border-2 border-[#0b0f19] shadow-[3px_3px_0px_#0b0f19] flex items-center justify-center gap-2 transition-all"
               >
                 <MessageCircle className="w-4 h-4" /> Partner on WhatsApp
               </a>
               <Link
                 href="/admin-login"
-                className="px-5 py-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 font-extrabold text-xs border-2 border-slate-300 transition-all"
+                className="w-full sm:w-auto px-5 py-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 font-extrabold text-xs border-2 border-slate-300 transition-all text-center"
               >
                 Branch Admin Login →
               </Link>

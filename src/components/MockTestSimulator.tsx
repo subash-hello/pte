@@ -154,11 +154,11 @@ export default function MockTestSimulator({ testId = "pte_mock_test_01", onExit 
         </div>
 
         {/* Section Pill Badges */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 overflow-x-auto max-w-full pb-1 scrollbar-thin">
           {activeMock.sections.map((sec, idx) => (
             <div
               key={sec.sectionName}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap flex items-center gap-1.5 transition-all ${
                 currentSectionIdx === idx
                   ? "bg-indigo-600 text-white shadow-xs"
                   : idx < currentSectionIdx
@@ -173,18 +173,18 @@ export default function MockTestSimulator({ testId = "pte_mock_test_01", onExit 
         </div>
 
         {/* Timer */}
-        <div className="flex items-center gap-2 bg-amber-50 px-4 py-2 rounded-xl border border-amber-200 text-amber-800 font-mono text-sm font-bold">
-          <svg className="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div className="flex items-center gap-2 bg-amber-50 px-3.5 sm:px-4 py-2 rounded-xl border border-amber-200 text-amber-800 font-mono text-xs sm:text-sm font-bold">
+          <svg className="w-4 h-4 text-amber-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
-          <span>Section Timer: {formatTime(sectionTimeLeft)}</span>
+          <span>Timer: {formatTime(sectionTimeLeft)}</span>
         </div>
       </div>
 
       {/* Progress Bar & Jump Selector */}
       <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs flex flex-col gap-2">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs">
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
             <span className="font-bold text-slate-800">
               Question {currentQuestionIdx + 1} of {sectionQuestions.length}
             </span>
@@ -193,13 +193,13 @@ export default function MockTestSimulator({ testId = "pte_mock_test_01", onExit 
             </span>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
             <span className="font-mono font-bold text-indigo-600">{percentComplete}% Complete</span>
             {/* Question Dropdown Jumper */}
             <select
               value={currentQuestionIdx}
               onChange={(e) => setCurrentQuestionIdx(Number(e.target.value))}
-              className="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-xs text-slate-800 font-bold focus:outline-none focus:border-indigo-500"
+              className="max-w-full sm:max-w-[240px] truncate bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-xs text-slate-800 font-bold focus:outline-none focus:border-indigo-500"
             >
               {sectionQuestions.map((q: any, idx: number) => (
                 <option key={idx} value={idx}>

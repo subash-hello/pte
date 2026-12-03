@@ -19,9 +19,9 @@ export default function DescribeImageVisual({ question }: DescribeImageVisualPro
   const isTable = type === "table" || title.toLowerCase().includes("table");
 
   return (
-    <div className="w-full bg-white border border-slate-200 rounded-2xl p-6 shadow-sm flex flex-col items-center gap-5">
+    <div className="w-full bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 shadow-sm flex flex-col items-center gap-4 sm:gap-5">
       {/* Title */}
-      <div className="w-full flex items-center justify-between border-b border-slate-100 pb-3">
+      <div className="w-full flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
         <div className="flex items-center gap-2">
           <span className="w-3 h-3 rounded-full bg-indigo-600 animate-pulse" />
           <h3 className="text-sm md:text-base font-extrabold text-slate-900 tracking-tight">
@@ -145,14 +145,14 @@ export default function DescribeImageVisual({ question }: DescribeImageVisualPro
       {/* 4. PROCESS DIAGRAM VISUAL */}
       {isProcess && (
         <div className="w-full max-w-lg flex flex-col gap-3 py-2">
-          <div className="bg-slate-50 border border-slate-200 rounded-xl p-5 flex flex-col md:flex-row items-center justify-between gap-3">
+          <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 sm:p-5 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
             <div className="flex flex-col items-center bg-white p-3 rounded-xl border border-indigo-200 text-center flex-1 shadow-xs">
               <span className="w-6 h-6 rounded-full bg-indigo-600 text-white font-bold text-xs flex items-center justify-center mb-1">1</span>
               <span className="text-xs font-bold text-slate-900">Evaporation</span>
               <span className="text-[10px] text-slate-500">Solar heat turns water into vapor</span>
             </div>
 
-            <span className="text-indigo-600 font-extrabold text-lg">→</span>
+            <span className="text-indigo-600 font-extrabold text-lg self-center rotate-90 md:rotate-0">→</span>
 
             <div className="flex flex-col items-center bg-white p-3 rounded-xl border border-blue-200 text-center flex-1 shadow-xs">
               <span className="w-6 h-6 rounded-full bg-blue-600 text-white font-bold text-xs flex items-center justify-center mb-1">2</span>
@@ -160,7 +160,7 @@ export default function DescribeImageVisual({ question }: DescribeImageVisualPro
               <span className="text-[10px] text-slate-500">Vapor cools into clouds</span>
             </div>
 
-            <span className="text-indigo-600 font-extrabold text-lg">→</span>
+            <span className="text-indigo-600 font-extrabold text-lg self-center rotate-90 md:rotate-0">→</span>
 
             <div className="flex flex-col items-center bg-white p-3 rounded-xl border border-emerald-200 text-center flex-1 shadow-xs">
               <span className="w-6 h-6 rounded-full bg-emerald-600 text-white font-bold text-xs flex items-center justify-center mb-1">3</span>
@@ -174,18 +174,18 @@ export default function DescribeImageVisual({ question }: DescribeImageVisualPro
       {/* 5. MAP COMPARISON VISUAL */}
       {isMap && (
         <div className="w-full max-w-lg flex flex-col gap-4 py-2">
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 flex flex-col items-center text-center">
               <span className="text-xs font-bold text-emerald-900 mb-2">1995 City Map Layout</span>
-              <div className="w-full h-24 bg-emerald-200/60 rounded-lg flex items-center justify-center text-xs font-bold text-emerald-800">
-                🌲 Agricultural Farmland & Green Belt
+              <div className="w-full h-24 bg-emerald-200/60 rounded-lg flex items-center justify-center text-xs font-bold text-emerald-800 px-2">
+                🌲 Agricultural Farmland &amp; Green Belt
               </div>
             </div>
 
             <div className="bg-indigo-50 border border-indigo-200 rounded-xl p-4 flex flex-col items-center text-center">
               <span className="text-xs font-bold text-indigo-900 mb-2">2025 City Map Layout</span>
-              <div className="w-full h-24 bg-indigo-200/60 rounded-lg flex items-center justify-center text-xs font-bold text-indigo-800">
-                🏙️ Commercial High-rises & Highways
+              <div className="w-full h-24 bg-indigo-200/60 rounded-lg flex items-center justify-center text-xs font-bold text-indigo-800 px-2">
+                🏙️ Commercial High-rises &amp; Highways
               </div>
             </div>
           </div>
@@ -194,7 +194,7 @@ export default function DescribeImageVisual({ question }: DescribeImageVisualPro
 
       {/* 6. DATA TABLE VISUAL */}
       {isTable && (
-        <div className="w-full max-w-lg py-2">
+        <div className="w-full max-w-lg py-2 overflow-x-auto">
           <table className="w-full text-xs text-left border border-slate-200 rounded-xl overflow-hidden shadow-xs">
             <thead className="bg-indigo-600 text-white uppercase text-[10px] font-bold">
               <tr>

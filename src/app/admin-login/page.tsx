@@ -54,18 +54,18 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f4f5fa] flex flex-col justify-center items-center p-4 font-sans selection:bg-rose-500 selection:text-white relative overflow-hidden">
+    <div className="min-h-dvh bg-[#f4f5fa] flex flex-col justify-center items-center p-4 pb-24 sm:p-6 font-sans selection:bg-rose-500 selection:text-white relative overflow-x-hidden">
       {/* Subtle Light Background Glow matching masterieltsai.com/admin-login */}
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[550px] h-[550px] bg-orange-500/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[360px] sm:w-[550px] h-[360px] sm:h-[550px] bg-orange-500/10 rounded-full blur-3xl pointer-events-none" />
 
       <motion.div
         initial={{ opacity: 0, scale: 0.96 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.3 }}
-        className="w-full max-w-[440px] bg-white border border-slate-200/90 rounded-[28px] p-8 shadow-xl shadow-slate-200/70 relative z-10"
+        className="w-full max-w-[440px] bg-white border border-slate-200/90 rounded-3xl sm:rounded-[28px] p-5 sm:p-8 shadow-xl shadow-slate-200/70 relative z-10"
       >
         {/* Top Console Header */}
-        <div className="flex items-center justify-between pb-6 border-b border-slate-100 mb-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-5 sm:pb-6 border-b border-slate-100 mb-5 sm:mb-6">
           <div className="flex items-center gap-3">
             <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-orange-500 to-rose-600 flex items-center justify-center text-white shadow-md shadow-orange-500/25">
               <Shield className="w-5 h-5" />

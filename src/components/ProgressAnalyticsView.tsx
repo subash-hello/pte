@@ -98,15 +98,15 @@ export default function ProgressAnalyticsView({ onNavigateToSection }: ProgressA
   return (
     <div className="flex flex-col gap-6 max-w-6xl mx-auto pb-12">
       {/* 1. Header Banner */}
-      <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 rounded-3xl p-6 md:p-8 text-white shadow-md flex flex-col md:flex-row items-center justify-between gap-6 border border-slate-800">
-        <div className="flex items-center gap-4">
-          <div className="w-16 h-16 rounded-2xl bg-indigo-600 text-white flex items-center justify-center font-extrabold text-2xl shadow-lg border border-indigo-400/30">
+      <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 rounded-3xl p-5 sm:p-6 md:p-8 text-white shadow-md flex flex-col md:flex-row items-start md:items-center justify-between gap-5 sm:gap-6 border border-slate-800">
+        <div className="flex items-center gap-3.5 sm:gap-4">
+          <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-indigo-600 text-white flex items-center justify-center font-extrabold text-xl sm:text-2xl shadow-lg border border-indigo-400/30 shrink-0">
             SB
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-extrabold tracking-tight">Subash Bhandari</h1>
-              <span className="text-xs font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight">Subash Bhandari</h1>
+              <span className="text-[10px] sm:text-xs font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
                 Target 79+ GSE Met
               </span>
             </div>
@@ -116,7 +116,7 @@ export default function ProgressAnalyticsView({ onNavigateToSection }: ProgressA
           </div>
         </div>
 
-        <div className="flex items-center gap-4 bg-slate-800/80 backdrop-blur-md p-4 rounded-2xl border border-slate-700">
+        <div className="w-full md:w-auto flex items-center justify-around md:justify-start gap-3 sm:gap-4 bg-slate-800/80 backdrop-blur-md p-3.5 sm:p-4 rounded-2xl border border-slate-700">
           <div className="text-center px-3 border-r border-slate-700">
             <span className="text-xs text-slate-400 block font-semibold">Attempted</span>
             <span className="text-xl font-extrabold text-white font-mono">{totalCompletedCount}</span>
@@ -248,9 +248,9 @@ export default function ProgressAnalyticsView({ onNavigateToSection }: ProgressA
       </div>
 
       {/* 4. Completed Attempts Log */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
-        <div className="flex items-center justify-between border-b border-slate-100 pb-4 mb-4">
-          <h3 className="text-base font-extrabold text-slate-900">Completed Practice Attempts ({totalCompletedCount})</h3>
+      <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4 mb-4">
+          <h3 className="text-sm sm:text-base font-extrabold text-slate-900">Completed Practice Attempts ({totalCompletedCount})</h3>
           <span className="text-xs font-semibold text-slate-500">Live Local Storage Persistence</span>
         </div>
 
@@ -260,7 +260,7 @@ export default function ProgressAnalyticsView({ onNavigateToSection }: ProgressA
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-xs text-left">
+            <table className="w-full min-w-[540px] text-xs text-left">
               <thead className="bg-slate-50 text-slate-500 uppercase font-bold text-[10px] border-b border-slate-200">
                 <tr>
                   <th className="p-3">Question ID</th>

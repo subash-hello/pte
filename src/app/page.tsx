@@ -78,39 +78,39 @@ export default function Home() {
 
       <main>
         {/* DARK NAVY HERO SECTION MATCHING MASTERIELTSAI.COM */}
-        <section className="relative bg-[#0b0f19] text-white pt-20 pb-24 lg:pt-28 lg:pb-32 overflow-hidden">
-          <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-indigo-600/20 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute bottom-10 right-1/4 w-96 h-96 bg-cyan-500/15 rounded-full blur-3xl pointer-events-none" />
+        <section className="relative bg-[#0b0f19] text-white pt-14 pb-18 sm:pt-20 sm:pb-24 lg:pt-28 lg:pb-32 overflow-hidden">
+          <div className="absolute top-1/4 left-1/4 w-72 sm:w-96 h-72 sm:h-96 bg-indigo-600/20 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute bottom-10 right-1/4 w-72 sm:w-96 h-72 sm:h-96 bg-cyan-500/15 rounded-full blur-3xl pointer-events-none" />
 
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-bold text-indigo-300 mb-8 backdrop-blur-md">
-              <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
+            <div className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-full bg-white/10 border border-white/15 text-[11px] sm:text-xs font-bold text-indigo-300 mb-6 sm:mb-8 backdrop-blur-md">
+              <Sparkles className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
               <span>AI-Powered PTE Preparation · Instant GSE 10–90 Scoring</span>
             </div>
 
-            <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-[1.08] mb-6 font-satoshi">
+            <h1 className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-black tracking-tight leading-[1.1] mb-5 sm:mb-6 font-satoshi">
               Master PTE with <br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-purple-400 to-cyan-400">
                 Artificial Intelligence
               </span>
             </h1>
 
-            <p className="text-sm sm:text-base lg:text-lg text-slate-300 max-w-2xl mx-auto leading-relaxed font-medium mb-10">
+            <p className="text-sm sm:text-base lg:text-lg text-slate-300 max-w-2xl mx-auto leading-relaxed font-medium mb-8 sm:mb-10 px-1">
               Practice all 4 PTE Academic modules with real-time AI evaluation, personalized study plans, 1,050+ prediction questions, and full-length mock tests — starting from just <strong className="text-white">NPR 299</strong>.
             </p>
 
             {/* 3 Hero CTA Buttons matching masterieltsai.com */}
-            <div className="flex flex-wrap items-center justify-center gap-4 mb-16">
+            <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-center gap-3 sm:gap-4 mb-12 sm:mb-16 max-w-md sm:max-w-none mx-auto">
               <Link
                 href="/signup"
-                className="px-7 py-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-extrabold text-xs sm:text-sm shadow-xl shadow-indigo-600/30 flex items-center gap-2 transition-all hover:-translate-y-0.5"
+                className="w-full sm:w-auto px-7 py-3.5 sm:py-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-extrabold text-xs sm:text-sm shadow-xl shadow-indigo-600/30 flex items-center justify-center gap-2 transition-all hover:-translate-y-0.5"
               >
                 <span>Start Practicing</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
                 href="/dashboard/mock-test"
-                className="px-7 py-4 rounded-2xl bg-white/10 hover:bg-white/15 text-white border border-white/20 font-extrabold text-xs sm:text-sm backdrop-blur-md transition-all"
+                className="w-full sm:w-auto px-7 py-3.5 sm:py-4 rounded-2xl bg-white/10 hover:bg-white/15 text-white border border-white/20 font-extrabold text-xs sm:text-sm backdrop-blur-md transition-all text-center"
               >
                 Take Mock Test
               </Link>
@@ -118,7 +118,7 @@ export default function Home() {
                 href="https://wa.me/9779763876490"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-7 py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xs sm:text-sm shadow-lg shadow-emerald-500/25 flex items-center gap-2 transition-all hover:-translate-y-0.5"
+                className="w-full sm:w-auto px-7 py-3.5 sm:py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xs sm:text-sm shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-2 transition-all hover:-translate-y-0.5"
               >
                 <MessageCircle className="w-4 h-4 fill-white" />
                 <span>Chat with Admin</span>
@@ -126,7 +126,7 @@ export default function Home() {
             </div>
 
             {/* 4 Glassmorphic Hero Stat Cards matching masterieltsai.com */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 max-w-4xl mx-auto">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 max-w-4xl mx-auto">
               {[
                 { value: '7+', label: 'Verified student scorecards' },
                 { value: '90', label: 'Top verified GSE score' },
@@ -135,9 +135,9 @@ export default function Home() {
               ].map((stat, i) => (
                 <div
                   key={i}
-                  className="p-5 rounded-2xl bg-white/[0.06] border border-white/10 backdrop-blur-md text-center"
+                  className="p-4 sm:p-5 rounded-2xl bg-white/[0.06] border border-white/10 backdrop-blur-md text-center"
                 >
-                  <div className="text-2xl sm:text-3xl font-black text-white font-satoshi">{stat.value}</div>
+                  <div className="text-xl sm:text-3xl font-black text-white font-satoshi">{stat.value}</div>
                   <div className="text-[11px] sm:text-xs text-slate-300 font-semibold mt-1">{stat.label}</div>
                 </div>
               ))}
@@ -420,7 +420,7 @@ export default function Home() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="bg-white rounded-3xl p-7 border border-slate-200 shadow-xs flex items-start gap-4">
+              <div className="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200 shadow-xs flex flex-col sm:flex-row items-start gap-4">
                 <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white font-black text-xl flex items-center justify-center shrink-0 shadow-md">
                   SB
                 </div>
@@ -436,7 +436,7 @@ export default function Home() {
                 </div>
               </div>
 
-              <div className="bg-white rounded-3xl p-7 border border-slate-200 shadow-xs flex items-start gap-4">
+              <div className="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200 shadow-xs flex flex-col sm:flex-row items-start gap-4">
                 <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white font-black text-xl flex items-center justify-center shrink-0 shadow-md">
                   RA
                 </div>
@@ -456,20 +456,20 @@ export default function Home() {
         </section>
 
         {/* FAQ SECTION */}
-        <section id="faq" className="py-20 bg-white border-t border-slate-200">
+        <section id="faq" className="py-16 sm:py-20 bg-white border-t border-slate-200">
           <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-            <h2 className="text-3xl font-black text-slate-900 mb-10 text-center font-satoshi">
+            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 mb-8 sm:mb-10 text-center font-satoshi">
               Frequently Asked Questions
             </h2>
             <div className="space-y-3.5">
               {faqs.map((faq, i) => (
-                <div key={i} className="bg-[#f8fafc] border border-slate-200 rounded-2xl p-5">
+                <div key={i} className="bg-[#f8fafc] border border-slate-200 rounded-2xl p-4 sm:p-5">
                   <button
                     className="w-full flex items-center justify-between text-left cursor-pointer"
                     onClick={() => setActiveFaq(activeFaq === i ? null : i)}
                   >
                     <span className="font-extrabold text-slate-900 text-xs sm:text-sm">{faq.q}</span>
-                    <div className="w-6 h-6 rounded-full border border-slate-300 flex items-center justify-center shrink-0 ml-4">
+                    <div className="w-6 h-6 rounded-full border border-slate-300 flex items-center justify-center shrink-0 ml-3 sm:ml-4">
                       {activeFaq === i ? <Minus className="w-3.5 h-3.5 text-indigo-600" /> : <Plus className="w-3.5 h-3.5 text-slate-500" />}
                     </div>
                   </button>
@@ -485,20 +485,20 @@ export default function Home() {
         </section>
 
         {/* PURPLE GRADIENT CTA BANNER MATCHING MASTERIELTSAI.COM */}
-        <section className="py-16 bg-[#f8fafc] border-t border-slate-200">
+        <section className="py-12 sm:py-16 bg-[#f8fafc] border-t border-slate-200">
           <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-700 rounded-[2.5rem] p-10 sm:p-16 text-center text-white shadow-xl relative overflow-hidden">
+            <div className="bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-700 rounded-3xl sm:rounded-[2.5rem] p-6 sm:p-12 lg:p-16 text-center text-white shadow-xl relative overflow-hidden">
               <div className="relative z-10 max-w-2xl mx-auto">
-                <h2 className="text-3xl sm:text-4xl font-black mb-3 font-satoshi">
+                <h2 className="text-2xl sm:text-4xl font-black mb-3 font-satoshi">
                   Ready to Ace Your PTE Academic?
                 </h2>
-                <p className="text-xs sm:text-sm text-indigo-100 font-semibold mb-8">
+                <p className="text-xs sm:text-sm text-indigo-100 font-semibold mb-6 sm:mb-8">
                   Join thousands of students across Nepal achieving 79+ and 90 GSE scores with Master PTE AI.
                 </p>
-                <div className="flex flex-wrap items-center justify-center gap-4">
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4">
                   <Link
                     href="/signup"
-                    className="px-7 py-3.5 rounded-2xl bg-white text-indigo-700 hover:bg-indigo-50 font-black text-xs sm:text-sm shadow-lg transition-all"
+                    className="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-white text-indigo-700 hover:bg-indigo-50 font-black text-xs sm:text-sm shadow-lg transition-all text-center"
                   >
                     Create Free Account →
                   </Link>
@@ -506,7 +506,7 @@ export default function Home() {
                     href="https://wa.me/9779763876490"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="px-7 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-xs sm:text-sm shadow-lg flex items-center gap-2 transition-all"
+                    className="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-xs sm:text-sm shadow-lg flex items-center justify-center gap-2 transition-all"
                   >
                     <MessageCircle className="w-4 h-4 fill-white" />
                     <span>Message on WhatsApp</span>

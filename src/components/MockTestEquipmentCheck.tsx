@@ -184,15 +184,15 @@ export default function MockTestEquipmentCheck({
   const isReadyToStart = audioTested && (micTested || micAudioUrl !== null) && agreedToRules;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/80 backdrop-blur-md font-sans">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/80 backdrop-blur-md font-sans">
       <motion.div
         initial={{ opacity: 0, scale: 0.95, y: 15 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 15 }}
-        className="bg-white rounded-[28px] max-w-3xl w-full max-h-[92vh] overflow-hidden shadow-2xl border border-slate-200 flex flex-col"
+        className="bg-white rounded-3xl sm:rounded-[28px] max-w-3xl w-full max-h-[92dvh] overflow-hidden shadow-2xl border border-slate-200 flex flex-col"
       >
         {/* Header */}
-        <div className="bg-[#0f172a] text-white p-6 sm:p-7 relative overflow-hidden shrink-0">
+        <div className="bg-[#0f172a] text-white p-4 sm:p-7 relative overflow-hidden shrink-0">
           <div className="absolute right-0 top-0 w-64 h-64 bg-indigo-600/20 rounded-full blur-3xl pointer-events-none" />
           
           <div className="flex items-start justify-between relative z-10">
@@ -442,20 +442,20 @@ export default function MockTestEquipmentCheck({
         </div>
 
         {/* Footer Actions */}
-        <div className="p-5 sm:p-6 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-4 shrink-0">
+        <div className="p-4 sm:p-6 bg-slate-50 border-t border-slate-100 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-2.5 sm:gap-4 shrink-0">
           <button
             type="button"
             onClick={onCancel}
-            className="px-5 py-2.5 bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 rounded-xl text-xs font-bold transition-colors"
+            className="w-full sm:w-auto px-5 py-2.5 bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 rounded-xl text-xs font-bold transition-colors text-center"
           >
-            Cancel & Exit
+            Cancel &amp; Exit
           </button>
 
           <button
             type="button"
             onClick={onProceed}
             disabled={!isReadyToStart}
-            className={`px-7 py-3 rounded-xl text-xs font-extrabold flex items-center gap-2 transition-all shadow-md ${
+            className={`w-full sm:w-auto justify-center px-6 sm:px-7 py-3 rounded-xl text-xs font-extrabold flex items-center gap-2 transition-all shadow-md ${
               isReadyToStart
                 ? 'bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer shadow-indigo-500/20'
                 : 'bg-slate-300 text-slate-500 cursor-not-allowed'

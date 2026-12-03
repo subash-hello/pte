@@ -73,27 +73,27 @@ export default function UserProgressPage() {
   const data = mockUserProgress;
 
   return (
-    <div className="min-h-screen bg-slate-50 p-6 md:p-8 font-sans text-slate-900 pb-20">
-      <div className="max-w-7xl mx-auto space-y-8">
+    <div className="font-sans text-slate-900 pb-16">
+      <div className="max-w-7xl mx-auto space-y-6 sm:space-y-8">
         
         {/* Header & Profile */}
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 border-b border-[#e8ecf4] pb-6">
-          <div className="space-y-4">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-5 sm:gap-6 border-b border-[#e8ecf4] pb-6">
+          <div className="space-y-4 w-full md:w-auto">
             <Link href="/admin/users" className="inline-flex items-center text-sm font-medium text-slate-500 hover:text-indigo-600 transition-colors">
               <ArrowLeft className="w-4 h-4 mr-1" />
               Back to Users
             </Link>
             
-            <div className="flex items-center gap-5">
-              <div className={clsx('w-20 h-20 rounded-2xl flex items-center justify-center text-white font-display font-bold text-3xl shadow-sm bg-gradient-to-br', data.avatarColor)}>
+            <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5">
+              <div className={clsx('w-16 h-16 sm:w-20 sm:h-20 rounded-2xl flex items-center justify-center text-white font-display font-bold text-2xl sm:text-3xl shadow-sm bg-gradient-to-br shrink-0', data.avatarColor)}>
                 {data.avatar}
               </div>
-              <div>
-                <h1 className="text-2xl md:text-3xl font-display font-bold tracking-tight text-slate-900">{data.name}</h1>
-                <p className="text-slate-500 mt-1">{data.email}</p>
-                <div className="flex items-center gap-4 mt-2 text-sm text-slate-600">
-                  <span className="flex items-center gap-1.5"><Calendar className="w-4 h-4" /> Joined: {data.joinDate}</span>
-                  <span className="flex items-center gap-1.5"><Clock className="w-4 h-4" /> Active: {data.lastActive}</span>
+              <div className="min-w-0">
+                <h1 className="text-xl sm:text-2xl md:text-3xl font-display font-bold tracking-tight text-slate-900">{data.name}</h1>
+                <p className="text-slate-500 mt-1 text-sm break-all">{data.email}</p>
+                <div className="flex flex-wrap items-center gap-3 sm:gap-4 mt-2 text-xs sm:text-sm text-slate-600">
+                  <span className="flex items-center gap-1.5"><Calendar className="w-4 h-4 shrink-0" /> Joined: {data.joinDate}</span>
+                  <span className="flex items-center gap-1.5"><Clock className="w-4 h-4 shrink-0" /> Active: {data.lastActive}</span>
                 </div>
               </div>
             </div>
