@@ -13,7 +13,9 @@ export type CollectionName =
   | 'templates'
   | 'vocabulary'
   | 'mock_tests'
-  | 'ai_config';
+  | 'ai_config'
+  | 'files'
+  | 'notebook';
 
 // Default initial data for collections (clean — no fake branches or fake announcements)
 export const INITIAL_BRANCHES: any[] = [];

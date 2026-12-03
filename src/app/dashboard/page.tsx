@@ -13,7 +13,7 @@ import ProgressAnalyticsView from "@/components/ProgressAnalyticsView";
 import NotebookView from "@/components/NotebookView";
 import { UserSession } from "@/types/auth";
 import { PTEPracticeQuestions } from "@/data/practice-questions";
-import { getUser } from "@/lib/session";
+import { getUser, authFetch } from "@/lib/session";
 
 // Horizontal Item Types Map per Section
 const SECTION_ITEM_TYPES_MAP: Record<
@@ -67,6 +67,7 @@ function DashboardContent() {
   const [pageNumber, setPageNumber] = useState<number>(1);
   const [completedItems, setCompletedItems] = useState<Record<string, { score: number }>>({});
   const [userSession, setUserSession] = useState<UserSession | null>(null);
+  const [studyFiles, setStudyFiles] = useState<any[]>([]);
   const itemsPerPage = 12;
 
   useEffect(() => {
@@ -93,6 +94,12 @@ function DashboardContent() {
           setCompletedItems(JSON.parse(savedCompleted));
         }
       } catch (e) {}
+      authFetch("/api/files")
+        .then((r) => r.json())
+        .then((d) => {
+          if (Array.isArray(d.files)) setStudyFiles(d.files);
+        })
+        .catch(() => {});
     }
   }, []);
 
@@ -379,6 +386,117 @@ function DashboardContent() {
           >
             Start Diagnostic Test Now →
           </Link>
+        </div>
+      )}
+
+      {/* Study Files Repository (Synced from Admin Files tab) */}
+      {!activeMockId && !activeQuestion && activeTab === "files" && (
+        <div className="max-w-4xl mx-auto space-y-5">
+          <div className="bg-white dark:bg-surface p-6 rounded-2xl border border-slate-200 dark:border-border-glass shadow-2xs">
+            <h2 className="text-xl font-black text-slate-900 dark:text-white">Study Guides &amp; PDF Repository</h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-1">
+              Download official PTE Academic templates, collocation lists, and guides uploaded by your instructors.
+            </p>
+          </div>
+          <div className="space-y-3">
+            {studyFiles.length === 0 ? (
+              <div className="bg-white dark:bg-surface p-8 rounded-2xl border border-slate-200 dark:border-border-glass text-center text-xs text-slate-500 font-semibold">
+                No study PDFs uploaded yet. Check back soon or explore the Templates Hub.
+              </div>
+            ) : (
+              studyFiles.map((file: any) => (
+                <div
+                  key={file._id || file.id}
+                  className="bg-white dark:bg-surface p-4 rounded-2xl border border-slate-200 dark:border-border-glass shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                >
+                  <div className="min-w-0">
+                    <h3 className="text-sm font-extrabold text-slate-900 dark:text-white truncate">{file.title}</h3>
+                    <p className="text-[11px] text-slate-500 font-semibold mt-0.5">
+                      {file.category || "Academics"} · {file.size || "1 MB"}
+                    </p>
+                  </div>
+                  {file.fileData ? (
+                    <a
+                      href={file.fileData}
+                      download={file.fileName || `${file.title}.pdf`}
+                      className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold text-center shrink-0"
+                    >
+                      Download PDF
+                    </a>
+                  ) : (
+                    <Link
+                      href={file.url || "/dashboard?tab=templates"}
+                      className="px-4 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-extrabold text-center shrink-0"
+                    >
+                      Open Resource →
+                    </Link>
+                  )}
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* User Guide Tab */}
+      {!activeMockId && !activeQuestion && activeTab === "user_guide" && (
+        <div className="max-w-4xl mx-auto space-y-5">
+          <div className="bg-white dark:bg-surface p-6 rounded-2xl border border-slate-200 dark:border-border-glass shadow-2xs space-y-2">
+            <h2 className="text-xl font-black text-slate-900 dark:text-white">Master PTE AI — Student User Guide</h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+              Follow this 4-step workflow to raise your Pearson GSE score from baseline to 79+ quickly.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {[
+              {
+                step: "Step 1",
+                title: "Take the 15-Min Diagnostic",
+                desc: "Establish your baseline GSE score across Speaking, Writing, Reading, and Listening so the AI knows your weakest enabling skills.",
+                href: "/dashboard/diagnostic",
+                cta: "Start Diagnostic →",
+              },
+              {
+                step: "Step 2",
+                title: "Practice High-Weightage Tasks Daily",
+                desc: "Prioritize Read Aloud, Repeat Sentence, Write From Dictation, and Reading & Writing Fill in the Blanks for maximum score impact.",
+                href: "/dashboard?tab=speaking",
+                cta: "Open Speaking Lab →",
+              },
+              {
+                step: "Step 3",
+                title: "Master 90-Band Templates",
+                desc: "Use proven Pearson-safe templates for Describe Image, Re-tell Lecture, Summarize Written Text, and Write Essay.",
+                href: "/dashboard?tab=templates",
+                cta: "Open Templates Vault →",
+              },
+              {
+                step: "Step 4",
+                title: "Take Timed Full Mock Exams",
+                desc: "Simulate the real 2-hour Pearson test center environment and review your AI examiner scorecards.",
+                href: "/dashboard/mock-test",
+                cta: "Launch Mock Test →",
+              },
+            ].map((card) => (
+              <div
+                key={card.step}
+                className="bg-white dark:bg-surface p-5 rounded-2xl border border-slate-200 dark:border-border-glass shadow-2xs flex flex-col justify-between gap-3"
+              >
+                <div>
+                  <span className="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[10px] font-black uppercase">
+                    {card.step}
+                  </span>
+                  <h3 className="text-sm font-black text-slate-900 dark:text-white mt-2">{card.title}</h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-1 leading-relaxed">
+                    {card.desc}
+                  </p>
+                </div>
+                <Link href={card.href} className="text-xs font-extrabold text-indigo-600 hover:underline">
+                  {card.cta}
+                </Link>
+              </div>
+            ))}
+          </div>
         </div>
       )}
     </div>

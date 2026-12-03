@@ -43,3 +43,17 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: false, message: error.message }, { status: 500 });
   }
 }
+
+export async function DELETE(request: NextRequest) {
+  const adminUser = await verifyAdminAuth(request);
+  if (!adminUser) {
+    return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 });
+  }
+  const { searchParams } = new URL(request.url);
+  const id = searchParams.get('id');
+  if (!id) {
+    return NextResponse.json({ success: false, message: 'Missing alert id' }, { status: 400 });
+  }
+  await supabaseStore.deleteItem('announcements', id);
+  return NextResponse.json({ success: true });
+}

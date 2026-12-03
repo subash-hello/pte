@@ -19,7 +19,9 @@ export async function POST(request: NextRequest) {
     }
 
     const normalizedEmail = email.toLowerCase().trim();
-    const studentStatus = status || 'approved';
+    // Self-registered students start as 'pending' (trial mode + appears in Admin/Branch Admin Pending Queue)
+    // while Admin-created accounts via /api/admin/users start as 'approved'
+    const studentStatus = status || 'pending';
 
     // Resolve Branch by branchCode if provided
     let resolvedBranch = branch || 'Kathmandu Central Campus';

@@ -54,7 +54,7 @@ const navItems: NavItem[] = [
   { name: 'Vocabulary', href: '/dashboard?tab=vocabulary', icon: BookMarked },
   { name: 'Templates', href: '/dashboard?tab=templates', icon: Folder },
   { name: 'Progress', href: '/dashboard?tab=progress', icon: BarChart3 },
-  { name: 'Files', href: '/dashboard?tab=templates', icon: Folder },
+  { name: 'Files', href: '/dashboard?tab=files', icon: Folder },
   { name: 'Notebook', href: '/dashboard?tab=notebook', icon: BookOpen },
   { name: 'User Guide', href: '/dashboard?tab=user_guide', icon: HelpCircle },
 ];
@@ -138,15 +138,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const [isMobile, setIsMobile] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [user, setUser] = useState<any>(null);
-  const [streak, setStreak] = useState(7);
-  const [xp, setXp] = useState(1450);
+  const [streak, setStreak] = useState(1);
+  const [xp, setXp] = useState(0);
 
-  // Modals & Panels
-  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-  const [isHelpOpen, setIsHelpOpen] = useState(false);
+  // Panels & Notifications
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
-  const [unreadCount, setUnreadCount] = useState(1);
+  const [notifications, setNotifications] = useState<any[]>([]);
+  const [unreadCount, setUnreadCount] = useState(0);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   // Omni Search state
@@ -180,11 +179,13 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       router.replace('/login');
       return;
     }
-    if (current.role === 'student' && current.status === 'pending') {
+    if (current.role === 'student' && current.status === 'declined') {
       router.replace('/approval-wait');
       return;
     }
     setUser(current);
+    setStreak(Number((current as any).streak) || 1);
+    setXp(Number((current as any).xp) || 0);
 
     authFetch('/api/auth/me')
       .then((res) => res.json())
@@ -197,8 +198,20 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         const token = getToken();
         if (token) setSession(token, data.user);
         setUser(data.user);
-        if (data.user.role === 'student' && data.user.status === 'pending') {
+        setStreak(Number(data.user.streak) || 1);
+        setXp(Number(data.user.xp) || 0);
+        if (data.user.role === 'student' && data.user.status === 'declined') {
           router.replace('/approval-wait');
+        }
+      })
+      .catch(() => {});
+
+    authFetch('/api/notifications')
+      .then((res) => res.json())
+      .then((d) => {
+        if (Array.isArray(d.notifications)) {
+          setNotifications(d.notifications);
+          setUnreadCount(d.notifications.length);
         }
       })
       .catch(() => {});
@@ -368,20 +381,26 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
           {/* Bottom Action Items */}
           <div className="px-3 py-3 border-t border-slate-200 dark:border-border-glass space-y-1">
-            <button
-              onClick={() => setIsSettingsOpen(true)}
+            <Link
+              href="/dashboard/settings"
+              onClick={() => {
+                if (isMobile) setMobileOpen(false);
+              }}
               className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-bold text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-surface transition-all text-left cursor-pointer"
             >
               <Settings className="w-4 h-4 flex-shrink-0 text-indigo-600 dark:text-accent" />
               {(!collapsed || isMobile) && <span>Settings</span>}
-            </button>
-            <button
-              onClick={() => setIsHelpOpen(true)}
+            </Link>
+            <Link
+              href="/dashboard/help"
+              onClick={() => {
+                if (isMobile) setMobileOpen(false);
+              }}
               className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-bold text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-surface transition-all text-left cursor-pointer"
             >
               <HelpCircle className="w-4 h-4 flex-shrink-0 text-indigo-600 dark:text-accent" />
-              {(!collapsed || isMobile) && <span>Help & FAQ</span>}
-            </button>
+              {(!collapsed || isMobile) && <span>Help &amp; FAQ</span>}
+            </Link>
             <button
               onClick={() => {
                 clearSession();
@@ -556,19 +575,29 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                           </button>
                         </div>
 
-                        <div className="space-y-2 max-h-[240px] overflow-y-auto">
-                          <div className="p-3 rounded-xl bg-indigo-50 dark:bg-accent/10 border border-indigo-100 dark:border-accent/20 hover:bg-indigo-100/60 text-left">
-                            <span className="text-xs font-bold text-slate-900 dark:text-white block">AI Scoring Engine Updated</span>
-                            <span className="text-[10px] text-slate-600 dark:text-slate-400 mt-0.5 block font-medium">
-                              Pronunciation and Oral Fluency models tuned for 90-band precision.
-                            </span>
-                          </div>
-                          <div className="p-3 rounded-xl bg-slate-50 dark:bg-surface hover:bg-slate-100 dark:hover:bg-surface-hover border border-slate-200 dark:border-border-glass text-left">
-                            <span className="text-xs font-bold text-slate-900 dark:text-white block">Weekly Diagnostic Test Available</span>
-                            <span className="text-[10px] text-slate-600 dark:text-slate-400 mt-0.5 block font-medium">
-                              Check your predicted PTE score breakdown across 4 skills.
-                            </span>
-                          </div>
+                        <div className="space-y-2 max-h-[260px] overflow-y-auto">
+                          {notifications.length > 0 ? (
+                            notifications.map((n: any) => (
+                              <div
+                                key={n._id || n.id}
+                                className="p-3 rounded-xl bg-indigo-50/70 dark:bg-accent/10 border border-indigo-100 dark:border-accent/20 text-left"
+                              >
+                                <span className="text-xs font-bold text-slate-900 dark:text-white block">{n.title}</span>
+                                <span className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5 block font-medium">
+                                  {n.body}
+                                </span>
+                              </div>
+                            ))
+                          ) : (
+                            <div className="p-3 rounded-xl bg-slate-50 dark:bg-surface border border-slate-200 dark:border-border-glass text-left">
+                              <span className="text-xs font-bold text-slate-900 dark:text-white block">
+                                Welcome to Master PTE AI
+                              </span>
+                              <span className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5 block font-medium">
+                                Announcements from your Admin or Consultancy Branch will appear here.
+                              </span>
+                            </div>
+                          )}
                         </div>
                       </motion.div>
                     </>
@@ -615,26 +644,22 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                             <LayoutDashboard className="w-3.5 h-3.5 text-indigo-600 dark:text-accent" />
                             <span>My Dashboard</span>
                           </Link>
-                          <button
-                            onClick={() => {
-                              setIsProfileDropdownOpen(false);
-                              setIsSettingsOpen(true);
-                            }}
+                          <Link
+                            href="/dashboard/settings"
+                            onClick={() => setIsProfileDropdownOpen(false)}
                             className="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs font-bold text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-surface-hover transition-all text-left cursor-pointer"
                           >
                             <Settings className="w-3.5 h-3.5 text-indigo-600 dark:text-accent" />
                             <span>Settings</span>
-                          </button>
-                          <button
-                            onClick={() => {
-                              setIsProfileDropdownOpen(false);
-                              setIsHelpOpen(true);
-                            }}
+                          </Link>
+                          <Link
+                            href="/dashboard/help"
+                            onClick={() => setIsProfileDropdownOpen(false)}
                             className="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs font-bold text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-surface-hover transition-all text-left cursor-pointer"
                           >
                             <HelpCircle className="w-3.5 h-3.5 text-indigo-600 dark:text-accent" />
-                            <span>Help & FAQ</span>
-                          </button>
+                            <span>Help &amp; FAQ</span>
+                          </Link>
                         </div>
 
                         <div className="pt-2 border-t border-slate-200 dark:border-border-glass">
@@ -666,99 +691,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
       {/* Floating AI Coach Widget */}
       <FloatingSiriCoach />
-
-      {/* Settings Modal */}
-      <AnimatePresence>
-        {isSettingsOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-            <div className="fixed inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setIsSettingsOpen(false)} />
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="relative w-full max-w-md max-h-[90dvh] overflow-y-auto p-5 sm:p-6 rounded-3xl bg-white dark:bg-[#0e0c1f] border border-slate-200 dark:border-border-glass shadow-2xl text-slate-900 dark:text-white z-10"
-            >
-              <div className="flex justify-between items-center pb-4 border-b border-slate-200 dark:border-border-glass mb-4">
-                <h3 className="font-extrabold text-base flex items-center gap-2 text-slate-900 dark:text-white">
-                  <Settings className="w-5 h-5 text-indigo-600 dark:text-accent" />
-                  PTE Platform Settings
-                </h3>
-                <button onClick={() => setIsSettingsOpen(false)} className="p-1 hover:bg-slate-100 dark:hover:bg-surface-hover rounded-lg cursor-pointer">
-                  <X className="w-4 h-4 text-slate-500" />
-                </button>
-              </div>
-
-              <div className="space-y-4 text-sm">
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-text-muted mb-1.5">Target GSE Score</label>
-                  <select className="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-surface border border-slate-200 dark:border-border-glass text-slate-900 dark:text-white text-xs font-bold">
-                    <option value="90">90 (Superior / Proficient C2)</option>
-                    <option value="79" selected>79+ (Proficient Plus C1)</option>
-                    <option value="65">65+ (Competent B2)</option>
-                    <option value="50">50+ (Vocational B1)</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-text-muted mb-1.5">AI Feedback Detail Level</label>
-                  <select className="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-surface border border-slate-200 dark:border-border-glass text-slate-900 dark:text-white text-xs font-bold">
-                    <option value="deep" selected>Detailed Phoneme & Grammar Breakdown</option>
-                    <option value="concise">Concise Overview</option>
-                  </select>
-                </div>
-
-                <div className="pt-3">
-                  <button
-                    onClick={() => {
-                      setIsSettingsOpen(false);
-                      showToast('Settings saved successfully!');
-                    }}
-                    className="w-full py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-extrabold text-xs shadow-lg shadow-indigo-500/25 cursor-pointer"
-                  >
-                    Save Preferences
-                  </button>
-                </div>
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
-
-      {/* Help & FAQ Modal */}
-      <AnimatePresence>
-        {isHelpOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-            <div className="fixed inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setIsHelpOpen(false)} />
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="relative w-full max-w-lg p-6 rounded-3xl bg-white dark:bg-[#0e0c1f] border border-slate-200 dark:border-border-glass shadow-2xl text-slate-900 dark:text-white z-10"
-            >
-              <div className="flex justify-between items-center pb-4 border-b border-slate-200 dark:border-border-glass mb-4">
-                <h3 className="font-extrabold text-base flex items-center gap-2 text-slate-900 dark:text-white">
-                  <HelpCircle className="w-5 h-5 text-indigo-600 dark:text-accent" />
-                  Help & Frequently Asked Questions
-                </h3>
-                <button onClick={() => setIsHelpOpen(false)} className="p-1 hover:bg-slate-100 dark:hover:bg-surface-hover rounded-lg cursor-pointer">
-                  <X className="w-4 h-4 text-slate-500" />
-                </button>
-              </div>
-
-              <div className="space-y-3 text-xs text-slate-600 dark:text-text-muted">
-                <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-surface border border-slate-200 dark:border-border-glass">
-                  <p className="font-extrabold text-slate-900 dark:text-white mb-1">How is oral fluency and pronunciation scored?</p>
-                  <p className="font-medium">Our speech engine checks cadence, hesitations, pauses, and phoneme accuracy against Pearson GSE rubrics.</p>
-                </div>
-                <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-surface border border-slate-200 dark:border-border-glass">
-                  <p className="font-extrabold text-slate-900 dark:text-white mb-1">Are PTE templates accepted by the AI scorer?</p>
-                  <p className="font-medium">Yes, all official templates for Describe Image, Re-tell Lecture, and Write Essay are supported.</p>
-                </div>
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
     </div>
   );
 }
