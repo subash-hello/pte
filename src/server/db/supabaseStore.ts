@@ -17,6 +17,10 @@ export type CollectionName =
   | 'files'
   | 'notebook';
 
+// Append-only event collections stored as immutable per-record JSON files
+// so inserts NEVER overwrite or wipe existing history under any concurrency or transient error.
+const APPEND_ONLY_COLLECTIONS = new Set<CollectionName>(['practice_responses', 'scorecards']);
+
 // Default initial data for collections (clean — no fake branches or fake announcements)
 export const INITIAL_BRANCHES: any[] = [];
 
@@ -35,12 +39,14 @@ export const INITIAL_ANNOUNCEMENTS: any[] = [];
 
 let bucketChecked = false;
 const memoryCache = new Map<CollectionName, any[]>();
+// Immutable per-record cache (since append-only records never change once written)
+const immutableRecordCache = new Map<string, any>();
 
 async function ensureBucket(): Promise<boolean> {
   if (bucketChecked) return true;
   try {
     const { data: buckets } = await supabaseAdmin.storage.listBuckets();
-    const exists = (buckets || []).some(b => b.name === BUCKET_NAME);
+    const exists = (buckets || []).some((b) => b.name === BUCKET_NAME);
     if (!exists) {
       await supabaseAdmin.storage.createBucket(BUCKET_NAME, {
         public: false,
@@ -67,44 +73,122 @@ function getDefaultCollection(name: CollectionName): any[] {
   }
 }
 
-export const supabaseStore = {
-  /**
-   * Read a collection from Supabase Storage (cache-busted so serverless Lambdas always see fresh writes)
-   */
-  async getCollection<T = any>(name: CollectionName): Promise<T[]> {
-    try {
-      await ensureBucket();
+async function downloadJsonFile(storagePath: string): Promise<{ ok: boolean; notFound?: boolean; data?: any }> {
+  try {
+    const { data: signed, error: signErr } = await supabaseAdmin.storage
+      .from(BUCKET_NAME)
+      .createSignedUrl(storagePath, 60);
 
-      // Primary path: signed URL + cache-buster + no-store to bypass Supabase Storage edge CDN caching
-      const { data: signed, error: signErr } = await supabaseAdmin.storage
-        .from(BUCKET_NAME)
-        .createSignedUrl(`${name}.json`, 60);
+    if (!signErr && signed?.signedUrl) {
+      const sep = signed.signedUrl.includes('?') ? '&' : '?';
+      const res = await fetch(`${signed.signedUrl}${sep}_cb=${Date.now()}`, {
+        cache: 'no-store',
+        headers: { 'Cache-Control': 'no-cache, no-store' },
+      });
+      if (res.ok) {
+        const text = await res.text();
+        return { ok: true, data: JSON.parse(text) };
+      }
+      if (res.status === 404 || res.status === 400) {
+        return { ok: false, notFound: true };
+      }
+    }
 
-      if (!signErr && signed?.signedUrl) {
-        const sep = signed.signedUrl.includes('?') ? '&' : '?';
-        const res = await fetch(`${signed.signedUrl}${sep}_cb=${Date.now()}`, {
-          cache: 'no-store',
-          headers: { 'Cache-Control': 'no-cache, no-store' },
-        });
-        if (res.ok) {
-          const text = await res.text();
-          const parsed = JSON.parse(text);
-          if (Array.isArray(parsed)) {
-            memoryCache.set(name, parsed);
-            return parsed as T[];
+    const { data, error } = await supabaseAdmin.storage.from(BUCKET_NAME).download(storagePath);
+    if (!error && data) {
+      const text = await data.text();
+      return { ok: true, data: JSON.parse(text) };
+    }
+    const msg = String(error?.message || '').toLowerCase();
+    if (msg.includes('not found') || msg.includes('404')) {
+      return { ok: false, notFound: true };
+    }
+    return { ok: false };
+  } catch {
+    return { ok: false };
+  }
+}
+
+async function readAppendOnlyCollection<T = any>(name: CollectionName): Promise<T[]> {
+  await ensureBucket();
+
+  const mergedById = new Map<string, any>();
+
+  // 1. Read immutable per-record files from records/<name>/
+  const folder = `records/${name}`;
+  try {
+    const { data: files, error } = await supabaseAdmin.storage.from(BUCKET_NAME).list(folder, {
+      limit: 500,
+      sortBy: { column: 'created_at', order: 'desc' },
+    });
+
+    if (!error && Array.isArray(files) && files.length > 0) {
+      const jsonFiles = files.filter((f) => f.name && f.name.endsWith('.json'));
+      // Fetch uncached immutable records in parallel batches of 15
+      const batchSize = 15;
+      for (let i = 0; i < jsonFiles.length; i += batchSize) {
+        const batch = jsonFiles.slice(i, i + batchSize);
+        const results = await Promise.all(
+          batch.map(async (f) => {
+            const fullPath = `${folder}/${f.name}`;
+            if (immutableRecordCache.has(fullPath)) {
+              return immutableRecordCache.get(fullPath);
+            }
+            const res = await downloadJsonFile(fullPath);
+            if (res.ok && res.data && typeof res.data === 'object') {
+              immutableRecordCache.set(fullPath, res.data);
+              return res.data;
+            }
+            return null;
+          })
+        );
+        for (const rec of results) {
+          if (rec) {
+            const key = String(rec._id || rec.id || '');
+            if (key) mergedById.set(key, rec);
           }
         }
       }
+    }
+  } catch (err) {
+    console.warn(`Append-only list(${folder}) warning:`, err);
+  }
 
-      // Fallback: direct SDK download
-      const { data, error } = await supabaseAdmin.storage.from(BUCKET_NAME).download(`${name}.json`);
-      if (!error && data) {
-        const text = await data.text();
-        const parsed = JSON.parse(text);
-        if (Array.isArray(parsed)) {
-          memoryCache.set(name, parsed);
-          return parsed as T[];
+  // 2. Also merge legacy monolithic <name>.json (preserves all historical records prior to per-record migration)
+  const legacy = await downloadJsonFile(`${name}.json`);
+  if (legacy.ok && Array.isArray(legacy.data)) {
+    for (const rec of legacy.data) {
+      if (rec && typeof rec === 'object') {
+        const key = String(rec._id || rec.id || '');
+        if (key && !mergedById.has(key)) {
+          mergedById.set(key, rec);
         }
+      }
+    }
+  }
+
+  const combined = Array.from(mergedById.values()).sort(
+    (a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()
+  );
+  memoryCache.set(name, combined);
+  return combined as T[];
+}
+
+export const supabaseStore = {
+  /**
+   * Read a collection from Supabase Storage (cache-busted; merges immutable per-record files for append-only collections)
+   */
+  async getCollection<T = any>(name: CollectionName): Promise<T[]> {
+    if (APPEND_ONLY_COLLECTIONS.has(name)) {
+      return readAppendOnlyCollection<T>(name);
+    }
+
+    try {
+      await ensureBucket();
+      const res = await downloadJsonFile(`${name}.json`);
+      if (res.ok && Array.isArray(res.data)) {
+        memoryCache.set(name, res.data);
+        return res.data as T[];
       }
     } catch {
       // Fall through to cache or defaults
@@ -143,10 +227,11 @@ export const supabaseStore = {
   },
 
   /**
-   * Insert a single item at the start of a collection in Supabase
+   * Insert a single item.
+   * For append-only collections (practice_responses, scorecards), writes an immutable per-record file
+   * and throws if persistence fails so data is NEVER overwritten or silently lost.
    */
   async insertItem<T extends Record<string, any>>(name: CollectionName, item: T): Promise<T> {
-    const items = await this.getCollection<T>(name);
     const id = item._id || item.id || `${name.slice(0, 2)}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
     const now = new Date().toISOString();
     const record: any = {
@@ -156,8 +241,40 @@ export const supabaseStore = {
       createdAt: item.createdAt || now,
       updatedAt: item.updatedAt || now,
     };
+
+    if (APPEND_ONLY_COLLECTIONS.has(name)) {
+      await ensureBucket();
+      const safeId = String(id).replace(/[^a-zA-Z0-9_-]/g, '_');
+      const recordPath = `records/${name}/${Date.now()}_${safeId}.json`;
+      const payload = JSON.stringify(record, null, 2);
+      const blob = new Blob([payload], { type: 'application/json' });
+
+      const { error } = await supabaseAdmin.storage
+        .from(BUCKET_NAME)
+        .upload(recordPath, blob, {
+          contentType: 'application/json',
+          cacheControl: '0',
+          upsert: false,
+        });
+
+      if (error) {
+        throw new Error(`Failed to persist ${name} record: ${error.message}`);
+      }
+
+      immutableRecordCache.set(recordPath, record);
+      const cached = memoryCache.get(name);
+      if (Array.isArray(cached)) {
+        memoryCache.set(name, [record, ...cached.filter((x: any) => (x._id || x.id) !== id)]);
+      }
+      return record as T;
+    }
+
+    const items = await this.getCollection<T>(name);
     items.unshift(record);
-    await this.saveCollection(name, items);
+    const saved = await this.saveCollection(name, items);
+    if (!saved) {
+      throw new Error(`Failed to save ${name} collection to Supabase Storage.`);
+    }
     return record as T;
   },
 

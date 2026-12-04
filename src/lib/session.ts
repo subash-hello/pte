@@ -1,10 +1,17 @@
 /**
  * Client-side session management utilities.
- * Manages JWT token and user data in localStorage.
+ * Isolates Admin sessions from Student sessions so signing into /admin in one tab
+ * NEVER hijacks or overwrites a student's active session in another tab.
  */
 
-const TOKEN_KEY = 'pte_auth_token';
-const USER_KEY = 'pte_user_session';
+const ADMIN_TOKEN_KEY = 'pte_admin_auth_token';
+const ADMIN_USER_KEY = 'pte_admin_user_session';
+const STUDENT_TOKEN_KEY = 'pte_student_auth_token';
+const STUDENT_USER_KEY = 'pte_student_user_session';
+
+// Legacy keys (cleaned up / migrated safely)
+const LEGACY_TOKEN_KEY = 'pte_auth_token';
+const LEGACY_USER_KEY = 'pte_user_session';
 
 export interface SessionUser {
   id: string;
@@ -25,34 +32,90 @@ export interface SessionUser {
   createdAt: string;
 }
 
-/**
- * Store authentication session (token + user data)
- */
-export function setSession(token: string, user: SessionUser): void {
-  if (typeof window === 'undefined') return;
-  localStorage.setItem(TOKEN_KEY, token);
-  localStorage.setItem(USER_KEY, JSON.stringify(user));
+function isAdminRoute(): boolean {
+  if (typeof window === 'undefined') return false;
+  const path = window.location.pathname || '';
+  return path.startsWith('/admin');
 }
 
-/**
- * Get stored JWT token
- */
-export function getToken(): string | null {
-  if (typeof window === 'undefined') return null;
-  return localStorage.getItem(TOKEN_KEY);
-}
-
-/**
- * Get stored user data
- */
-export function getUser(): SessionUser | null {
+function readJsonUser(key: string): SessionUser | null {
   if (typeof window === 'undefined') return null;
   try {
-    const data = localStorage.getItem(USER_KEY);
-    return data ? JSON.parse(data) : null;
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : null;
   } catch {
     return null;
   }
+}
+
+/**
+ * Store authentication session (token + user data) into role-isolated storage keys.
+ */
+export function setSession(token: string, user: SessionUser): void {
+  if (typeof window === 'undefined') return;
+  const isAdm = user.role === 'super_admin' || user.role === 'branch_admin';
+  if (isAdm) {
+    localStorage.setItem(ADMIN_TOKEN_KEY, token);
+    localStorage.setItem(ADMIN_USER_KEY, JSON.stringify(user));
+  } else {
+    localStorage.setItem(STUDENT_TOKEN_KEY, token);
+    localStorage.setItem(STUDENT_USER_KEY, JSON.stringify(user));
+  }
+  // Remove legacy shared keys so they can never cause cross-role bleed
+  localStorage.removeItem(LEGACY_TOKEN_KEY);
+  localStorage.removeItem(LEGACY_USER_KEY);
+}
+
+/**
+ * Get stored JWT token for the current portal scope (/admin vs student /dashboard).
+ */
+export function getToken(): string | null {
+  if (typeof window === 'undefined') return null;
+
+  if (isAdminRoute()) {
+    const adminTok = localStorage.getItem(ADMIN_TOKEN_KEY);
+    if (adminTok) return adminTok;
+    const legacyUser = readJsonUser(LEGACY_USER_KEY);
+    if (legacyUser && (legacyUser.role === 'super_admin' || legacyUser.role === 'branch_admin')) {
+      return localStorage.getItem(LEGACY_TOKEN_KEY);
+    }
+    return null;
+  }
+
+  // Student / public portal routes: always prefer student session first
+  const studentTok = localStorage.getItem(STUDENT_TOKEN_KEY);
+  if (studentTok) return studentTok;
+
+  // Fallback to admin token ONLY when no student is logged in (allows admin to preview /dashboard)
+  const adminTok = localStorage.getItem(ADMIN_TOKEN_KEY);
+  if (adminTok) return adminTok;
+
+  return localStorage.getItem(LEGACY_TOKEN_KEY);
+}
+
+/**
+ * Get stored user data for the current portal scope (/admin vs student /dashboard).
+ */
+export function getUser(): SessionUser | null {
+  if (typeof window === 'undefined') return null;
+
+  if (isAdminRoute()) {
+    const adminUser = readJsonUser(ADMIN_USER_KEY);
+    if (adminUser) return adminUser;
+    const legacyUser = readJsonUser(LEGACY_USER_KEY);
+    if (legacyUser && (legacyUser.role === 'super_admin' || legacyUser.role === 'branch_admin')) {
+      return legacyUser;
+    }
+    return null;
+  }
+
+  const studentUser = readJsonUser(STUDENT_USER_KEY);
+  if (studentUser) return studentUser;
+
+  const adminUser = readJsonUser(ADMIN_USER_KEY);
+  if (adminUser) return adminUser;
+
+  return readJsonUser(LEGACY_USER_KEY);
 }
 
 /**
@@ -66,12 +129,27 @@ export function getSession(): { token: string; user: SessionUser } | null {
 }
 
 /**
- * Clear session (logout)
+ * Clear session for the active portal scope (logout in admin does NOT log out a student tab, and vice versa).
  */
 export function clearSession(): void {
   if (typeof window === 'undefined') return;
-  localStorage.removeItem(TOKEN_KEY);
-  localStorage.removeItem(USER_KEY);
+  if (isAdminRoute()) {
+    localStorage.removeItem(ADMIN_TOKEN_KEY);
+    localStorage.removeItem(ADMIN_USER_KEY);
+  } else {
+    localStorage.removeItem(STUDENT_TOKEN_KEY);
+    localStorage.removeItem(STUDENT_USER_KEY);
+    // If no student session existed and user was an admin previewing /dashboard, clear admin too
+    if (!localStorage.getItem(STUDENT_TOKEN_KEY)) {
+      const legacy = readJsonUser(LEGACY_USER_KEY);
+      if (legacy?.role === 'student') {
+        localStorage.removeItem(LEGACY_TOKEN_KEY);
+        localStorage.removeItem(LEGACY_USER_KEY);
+      }
+    }
+  }
+  localStorage.removeItem(LEGACY_TOKEN_KEY);
+  localStorage.removeItem(LEGACY_USER_KEY);
 }
 
 /**

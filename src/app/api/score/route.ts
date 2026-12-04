@@ -353,34 +353,45 @@ export async function POST(req: NextRequest) {
     const userEmail = (auth.user.email || "").toLowerCase();
 
     if (!body.skipPersist) {
-      await supabaseStore
-        .insertItem("practice_responses", {
-          _id: `pr_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-          userId: uid,
-          userEmail,
-          studentName,
-          branch: auth.user.branch || "Direct Enrollment",
-          questionId,
-          questionType,
-          section,
-          userAnswerText: userAnswerStr,
-          overallScore: evaluation.overallScore,
-          enablingSkills: evaluation.enablingSkills,
-          feedbackDetails: evaluation.feedbackDetails,
-          explanation: evaluation.explanation,
-          aiEvaluated: evaluation.aiEvaluated,
-        })
-        .catch((e) => console.warn("Supabase practice save warning:", e));
+      // Atomic append-only insert — do NOT swallow errors so client can retry if persistence fails
+      await supabaseStore.insertItem("practice_responses", {
+        _id: `pr_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        userId: uid,
+        userEmail,
+        studentName,
+        branch: auth.user.branch || "Direct Enrollment",
+        questionId,
+        questionType,
+        section,
+        userAnswerText: userAnswerStr,
+        overallScore: evaluation.overallScore,
+        enablingSkills: evaluation.enablingSkills,
+        feedbackDetails: evaluation.feedbackDetails,
+        explanation: evaluation.explanation,
+        aiEvaluated: evaluation.aiEvaluated,
+      });
 
-      // Update user XP, lastActive & section progress in Supabase Auth
-      let updatedXp: number | undefined;
-      let updatedStreak: number | undefined;
-      const fresh = await supabaseAuthAdapter.getUserById(uid);
+      // Compute monotonic XP from this student's real persisted attempts (never drops)
+      const [allResponses, allScorecards, fresh] = await Promise.all([
+        supabaseStore.getCollection<any>("practice_responses"),
+        supabaseStore.getCollection<any>("scorecards"),
+        supabaseAuthAdapter.getUserById(uid),
+      ]);
+
+      const userPracticeCount = allResponses.filter(
+        (r: any) => (uid && r.userId === uid) || (userEmail && r.userEmail && String(r.userEmail).toLowerCase() === userEmail)
+      ).length;
+      const userMockCount = allScorecards.filter(
+        (s: any) => (uid && s.userId === uid) || (userEmail && s.userEmail && String(s.userEmail).toLowerCase() === userEmail)
+      ).length;
+
+      const derivedXp = userPracticeCount * 15 + userMockCount * 50;
+      const prevXp = Number(fresh?.xp) || 0;
+      const nextXp = Math.max(derivedXp, prevXp + 15);
+      const nextStreak = Math.max(1, Number(fresh?.streak) || 1);
+      const nextLevel = Math.max(1, Math.floor(nextXp / 100) + 1);
+
       if (fresh) {
-        const nextXp = (Number(fresh.xp) || 0) + 15;
-        const nextStreak = Math.max(1, Number(fresh.streak) || 1);
-        updatedXp = nextXp;
-        updatedStreak = nextStreak;
         const prevSec = Number((fresh.progress as any)?.[section]) || 0;
         const nextSec =
           prevSec > 0
@@ -390,10 +401,11 @@ export async function POST(req: NextRequest) {
           .updateUser(uid, {
             xp: nextXp,
             streak: nextStreak,
+            level: nextLevel,
             lastActive: new Date().toISOString(),
             progress: {
               ...fresh.progress,
-              completedCount: (Number(fresh.progress?.completedCount) || 0) + 1,
+              completedCount: userPracticeCount + userMockCount,
               xp: nextXp,
               [section]: nextSec,
             },
@@ -404,8 +416,9 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({
         success: true,
         evaluation,
-        updatedXp,
-        updatedStreak,
+        updatedXp: nextXp,
+        updatedStreak: nextStreak,
+        updatedLevel: nextLevel,
         score: {
           overall: evaluation.overallScore,
           enablingSkills: evaluation.enablingSkills,

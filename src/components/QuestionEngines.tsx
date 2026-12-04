@@ -176,7 +176,7 @@ export default function QuestionEngine({
       if (typeof window !== "undefined" && data.updatedXp !== undefined) {
         window.dispatchEvent(
           new CustomEvent("pte-user-updated", {
-            detail: { xp: data.updatedXp, streak: data.updatedStreak },
+            detail: { xp: data.updatedXp, streak: data.updatedStreak, level: data.updatedLevel },
           })
         );
       }

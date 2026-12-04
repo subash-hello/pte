@@ -247,19 +247,25 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     return () => clearInterval(interval);
   }, []);
 
-  // Instant XP & streak sync whenever a student completes a scored item or mock test
+  // Instant XP & streak sync whenever a student completes a scored item or mock test (monotonic: never decreases)
   useEffect(() => {
     const handleUserUpdated = (e: Event) => {
       const detail = (e as CustomEvent)?.detail;
       if (!detail) return;
-      if (typeof detail.xp === 'number') setXp(detail.xp);
-      if (typeof detail.streak === 'number') setStreak(detail.streak);
+      if (typeof detail.xp === 'number') {
+        setXp((prev) => Math.max(prev, detail.xp));
+      }
+      if (typeof detail.streak === 'number') {
+        setStreak((prev) => Math.max(prev, detail.streak));
+      }
       setUser((prev: any) => {
         if (!prev) return prev;
+        const nextXp = typeof detail.xp === 'number' ? Math.max(Number(prev.xp) || 0, detail.xp) : prev.xp;
         const merged = {
           ...prev,
-          ...(typeof detail.xp === 'number' ? { xp: detail.xp } : {}),
-          ...(typeof detail.streak === 'number' ? { streak: detail.streak } : {}),
+          xp: nextXp,
+          ...(typeof detail.streak === 'number' ? { streak: Math.max(Number(prev.streak) || 0, detail.streak) } : {}),
+          ...(typeof detail.level === 'number' ? { level: detail.level } : {}),
         };
         const token = getToken();
         if (token) setSession(token, merged);

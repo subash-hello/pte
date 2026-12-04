@@ -14,7 +14,7 @@ export async function GET(request: NextRequest) {
 
   const { searchParams } = new URL(request.url);
   const section = searchParams.get('section');
-  const limit = Math.min(50, Number(searchParams.get('limit') || 20));
+  const limit = Math.min(250, Number(searchParams.get('limit') || 100));
 
   try {
     const allResponses = await supabaseStore.getCollection<any>('practice_responses');
@@ -22,7 +22,9 @@ export async function GET(request: NextRequest) {
     const email = (authUser.email || '').toLowerCase();
 
     let history = allResponses.filter(
-      r => r.userId === uid || (r.userEmail && r.userEmail.toLowerCase() === email)
+      (r) =>
+        (Boolean(uid) && r.userId === uid) ||
+        (Boolean(email) && Boolean(r.userEmail) && String(r.userEmail).toLowerCase() === email)
     );
 
     if (section && section !== 'all') {

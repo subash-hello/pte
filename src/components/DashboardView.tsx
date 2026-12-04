@@ -13,6 +13,7 @@ interface DashboardViewProps {
 
 export default function DashboardView({ onStartPractice, userSession }: DashboardViewProps) {
   const [mounted, setMounted] = useState(false);
+  const [liveUser, setLiveUser] = useState<any>(userSession || null);
   const [history, setHistory] = useState<any[]>([]);
   const [scorecards, setScorecards] = useState<any[]>([]);
   const [tasks, setTasks] = useState([
@@ -24,12 +25,18 @@ export default function DashboardView({ onStartPractice, userSession }: Dashboar
   ]);
 
   useEffect(() => {
+    if (userSession) setLiveUser(userSession);
+  }, [userSession]);
+
+  useEffect(() => {
     setMounted(true);
     Promise.all([
-      authFetch("/api/practice/history?limit=30").then((r) => (r.ok ? r.json() : { history: [] })),
+      authFetch("/api/auth/me").then((r) => (r.ok ? r.json() : { user: null })),
+      authFetch("/api/practice/history?limit=100").then((r) => (r.ok ? r.json() : { history: [] })),
       authFetch("/api/scorecard").then((r) => (r.ok ? r.json() : { scorecards: [] })),
     ])
-      .then(([histData, scData]) => {
+      .then(([meData, histData, scData]) => {
+        if (meData?.user) setLiveUser(meData.user);
         const h = Array.isArray(histData.history) ? histData.history : [];
         const sc = Array.isArray(scData.scorecards) ? scData.scorecards : [];
         setHistory(h);
@@ -46,11 +53,13 @@ export default function DashboardView({ onStartPractice, userSession }: Dashboar
     setTasks(tasks.map((t) => (t.id === id ? { ...t, completed: !t.completed } : t)));
   };
 
+  const activeProfile = liveUser || userSession;
   const completedCount = tasks.filter((t) => t.completed).length;
-  const displayName = userSession?.name ? userSession.name.split(" ")[0] : "Student";
-  const userStreak = Number(userSession?.streak) || 0;
-  const userTargetGSE = Number(userSession?.pteGoal) || 79;
-  const userLevel = Number(userSession?.level) || 1;
+  const displayName = activeProfile?.name ? activeProfile.name.split(" ")[0] : "Student";
+  const userStreak = Number(activeProfile?.streak) || 0;
+  const userTargetGSE = Number(activeProfile?.pteGoal) || 79;
+  const derivedXp = Math.max(Number(activeProfile?.xp) || 0, history.length * 15 + scorecards.length * 50);
+  const userLevel = Math.max(1, Math.floor(derivedXp / 100) + 1);
 
   // Real section averages from THIS user's actual scored attempts
   const avgForSection = (sec: string): number | null => {
@@ -58,7 +67,10 @@ export default function DashboardView({ onStartPractice, userSession }: Dashboar
       .filter((h) => (h.section || "").toLowerCase() === sec)
       .map((h) => Number(h.overallScore))
       .filter((n) => !isNaN(n) && n > 0);
-    if (scorecards[0]?.[sec]) vals.push(Number(scorecards[0][sec]));
+    for (const sc of scorecards) {
+      const v = Number(sc?.[sec] ?? sc?.communicativeSkills?.[sec]);
+      if (!isNaN(v) && v > 0) vals.push(v);
+    }
     if (vals.length === 0) return null;
     return Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
   };
@@ -73,9 +85,14 @@ export default function DashboardView({ onStartPractice, userSession }: Dashboar
       ? Math.round(validScores.reduce((a, b) => a + b, 0) / validScores.length)
       : null;
 
-  // Real today's activity counters
+  // Real today's activity counters (same local calendar day OR within last 24h to avoid UTC boundary drift)
   const todayStr = new Date().toDateString();
-  const isToday = (iso?: string) => (iso ? new Date(iso).toDateString() === todayStr : false);
+  const nowMs = Date.now();
+  const isToday = (iso?: string) => {
+    if (!iso) return false;
+    const d = new Date(iso);
+    return d.toDateString() === todayStr || nowMs - d.getTime() <= 24 * 60 * 60 * 1000;
+  };
   const dailyCounts = {
     mocks: scorecards.filter((s) => isToday(s.createdAt)).length,
     reading: history.filter((h) => (h.section || "").toLowerCase() === "reading" && isToday(h.createdAt)).length,

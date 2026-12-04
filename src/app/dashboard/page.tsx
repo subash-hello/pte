@@ -85,22 +85,33 @@ function DashboardContent() {
   useEffect(() => {
     if (typeof window !== "undefined") {
       try {
+        // Remove any legacy shared completion cache so brand-new students always start at 0 completions
+        localStorage.removeItem("pte_completed_items");
         const savedSession = getUser();
         if (savedSession) {
           setUserSession(savedSession as unknown as UserSession);
         }
       } catch (e) {}
 
-      // Hydrate completed items strictly from the logged-in student's real Supabase history (never shared localStorage)
-      authFetch("/api/practice/history")
-        .then((r) => (r.ok ? r.json() : { responses: [] }))
+      // Refresh profile from server so Dashboard greeting never shows a stale/wrong name
+      authFetch("/api/auth/me")
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (d?.success && d.user) {
+            setUserSession(d.user as unknown as UserSession);
+          }
+        })
+        .catch(() => {});
+
+      // Hydrate completed items strictly from the logged-in student's real Supabase history (/api/practice/history returns { history })
+      authFetch("/api/practice/history?limit=250")
+        .then((r) => (r.ok ? r.json() : { history: [] }))
         .then((d) => {
           const map: Record<string, { score: number }> = {};
-          if (Array.isArray(d.responses)) {
-            for (const resp of d.responses) {
-              if (resp.questionId) {
-                map[resp.questionId] = { score: Number(resp.overallScore) || 0 };
-              }
+          const list = Array.isArray(d.history) ? d.history : Array.isArray(d.responses) ? d.responses : [];
+          for (const resp of list) {
+            if (resp.questionId) {
+              map[resp.questionId] = { score: Number(resp.overallScore) || 0 };
             }
           }
           setCompletedItems(map);

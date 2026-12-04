@@ -142,34 +142,63 @@ export default function DescribeImageVisual({ question }: DescribeImageVisualPro
         </div>
       )}
 
-      {/* 4. PROCESS DIAGRAM VISUAL */}
-      {isProcess && (
-        <div className="w-full max-w-lg flex flex-col gap-3 py-2">
-          <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 sm:p-5 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
-            <div className="flex flex-col items-center bg-white p-3 rounded-xl border border-indigo-200 text-center flex-1 shadow-xs">
-              <span className="w-6 h-6 rounded-full bg-indigo-600 text-white font-bold text-xs flex items-center justify-center mb-1">1</span>
-              <span className="text-xs font-bold text-slate-900">Evaporation</span>
-              <span className="text-[10px] text-slate-500">Solar heat turns water into vapor</span>
-            </div>
+      {/* 4. PROCESS DIAGRAM VISUAL (Title-aware so biology/water/supply diagrams always match the prompt title) */}
+      {isProcess && (() => {
+        const t = (title || "").toLowerCase();
+        const steps = t.includes("respiration") || t.includes("cellular")
+          ? [
+              { title: "Glycolysis", desc: "Glucose splits into pyruvate in the cytoplasm (2 ATP)" },
+              { title: "Krebs Cycle", desc: "Pyruvate oxidized in mitochondria producing NADH & CO2" },
+              { title: "Electron Transport", desc: "Oxidative phosphorylation generates ~32-34 ATP & H2O" },
+            ]
+          : t.includes("photosynthesis")
+          ? [
+              { title: "Light Absorption", desc: "Chlorophyll captures solar energy & splits water" },
+              { title: "Calvin Cycle", desc: "CO2 is fixed using ATP and NADPH in the stroma" },
+              { title: "Glucose & Oxygen", desc: "Chemical energy stored as glucose; O2 released" },
+            ]
+          : t.includes("water") || t.includes("hydro")
+          ? [
+              { title: "Evaporation", desc: "Solar heat turns surface water into vapor" },
+              { title: "Condensation", desc: "Rising vapor cools and forms clouds" },
+              { title: "Precipitation", desc: "Rainfall returns water to rivers & reservoirs" },
+            ]
+          : t.includes("carbon")
+          ? [
+              { title: "Carbon Uptake", desc: "Plants & oceans absorb atmospheric CO2" },
+              { title: "Biological Cycling", desc: "Carbon moves through ecosystems & soil" },
+              { title: "Respiration & Release", desc: "Metabolism & combustion return CO2 to air" },
+            ]
+          : [
+              { title: "Stage 1: Input", desc: `Initial phase of ${title || "the process"}` },
+              { title: "Stage 2: Transformation", desc: "Core conversion and intermediate mechanism" },
+              { title: "Stage 3: Output", desc: "Final product, equilibrium, and feedback loop" },
+            ];
 
-            <span className="text-indigo-600 font-extrabold text-lg self-center rotate-90 md:rotate-0">→</span>
+        const borderColors = ["border-indigo-200", "border-blue-200", "border-emerald-200"];
+        const badgeColors = ["bg-indigo-600", "bg-blue-600", "bg-emerald-600"];
 
-            <div className="flex flex-col items-center bg-white p-3 rounded-xl border border-blue-200 text-center flex-1 shadow-xs">
-              <span className="w-6 h-6 rounded-full bg-blue-600 text-white font-bold text-xs flex items-center justify-center mb-1">2</span>
-              <span className="text-xs font-bold text-slate-900">Condensation</span>
-              <span className="text-[10px] text-slate-500">Vapor cools into clouds</span>
-            </div>
-
-            <span className="text-indigo-600 font-extrabold text-lg self-center rotate-90 md:rotate-0">→</span>
-
-            <div className="flex flex-col items-center bg-white p-3 rounded-xl border border-emerald-200 text-center flex-1 shadow-xs">
-              <span className="w-6 h-6 rounded-full bg-emerald-600 text-white font-bold text-xs flex items-center justify-center mb-1">3</span>
-              <span className="text-xs font-bold text-slate-900">Precipitation</span>
-              <span className="text-[10px] text-slate-500">Rainfall returns water to reservoirs</span>
+        return (
+          <div className="w-full max-w-lg flex flex-col gap-3 py-2">
+            <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 sm:p-5 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+              {steps.map((st, idx) => (
+                <React.Fragment key={st.title}>
+                  <div className={`flex flex-col items-center bg-white p-3 rounded-xl border ${borderColors[idx]} text-center flex-1 shadow-xs`}>
+                    <span className={`w-6 h-6 rounded-full ${badgeColors[idx]} text-white font-bold text-xs flex items-center justify-center mb-1`}>
+                      {idx + 1}
+                    </span>
+                    <span className="text-xs font-bold text-slate-900">{st.title}</span>
+                    <span className="text-[10px] text-slate-500 mt-0.5">{st.desc}</span>
+                  </div>
+                  {idx < steps.length - 1 && (
+                    <span className="text-indigo-600 font-extrabold text-lg self-center rotate-90 md:rotate-0">→</span>
+                  )}
+                </React.Fragment>
+              ))}
             </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* 5. MAP COMPARISON VISUAL */}
       {isMap && (

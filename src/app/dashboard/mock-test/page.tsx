@@ -100,6 +100,7 @@ export default function MockTestPage() {
   >({});
   const [testResult, setTestResult] = useState<any>(null);
   const [isEvaluating, setIsEvaluating] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [pastScorecards, setPastScorecards] = useState<any[]>([]);
   const [resumableSession, setResumableSession] = useState<any>(null);
   const [showExitModal, setShowExitModal] = useState(false);
@@ -227,25 +228,46 @@ export default function MockTestPage() {
         totalQuestions: questions.length,
       };
 
+      setSaveError(null);
       const res = await authFetch('/api/scorecard', {
         method: 'POST',
         body: JSON.stringify(resultPayload),
       });
-      if (res.ok) {
-        const saved = await res.json();
-        if (saved.scorecard) {
-          setPastScorecards((prev) => [saved.scorecard, ...prev]);
-        }
-        if (typeof window !== 'undefined' && saved.updatedXp !== undefined) {
-          window.dispatchEvent(new CustomEvent('pte-user-updated', { detail: { xp: saved.updatedXp } }));
-        }
+      const saved = await res.json().catch(() => ({}));
+      if (!res.ok || !saved.success || !saved.scorecard) {
+        setSaveError(saved.error || saved.message || 'Could not save your mock score report. Please click Retry Save.');
+        return;
+      }
+
+      // Always render the canonical server-computed scorecard so all surfaces match 100%
+      const canonical = saved.scorecard;
+      setPastScorecards((prev) => [canonical, ...prev.filter((s: any) => (s._id || s.id) !== (canonical._id || canonical.id))]);
+      if (typeof window !== 'undefined' && saved.updatedXp !== undefined) {
+        window.dispatchEvent(
+          new CustomEvent('pte-user-updated', {
+            detail: { xp: saved.updatedXp, level: saved.updatedLevel },
+          })
+        );
       }
 
       try {
         localStorage.removeItem(AUTOSAVE_KEY);
       } catch {}
       setResumableSession(null);
-      setTestResult(resultPayload);
+      setTestResult({
+        ...resultPayload,
+        overallScore: canonical.overallScore,
+        communicativeSkills: {
+          speaking: canonical.speaking ?? canonical.communicativeSkills?.speaking ?? 0,
+          writing: canonical.writing ?? canonical.communicativeSkills?.writing ?? 0,
+          reading: canonical.reading ?? canonical.communicativeSkills?.reading ?? 0,
+          listening: canonical.listening ?? canonical.communicativeSkills?.listening ?? 0,
+        },
+        enablingSkills: canonical.enablingSkills || resultPayload.enablingSkills,
+        questionResults: Array.isArray(canonical.questionResults) ? canonical.questionResults : resultPayload.questionResults,
+        answeredCount: canonical.answeredCount ?? resultPayload.answeredCount,
+        totalQuestions: canonical.totalQuestions ?? resultPayload.totalQuestions,
+      });
     } finally {
       setIsEvaluating(false);
     }
@@ -328,6 +350,23 @@ export default function MockTestPage() {
           </div>
         )}
       </div>
+
+      {/* Error banner with Retry if saving mock scorecard failed */}
+      {saveError && activeTest && !testResult && (
+        <div className="bg-rose-50 border border-rose-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-xs font-bold text-rose-700">
+            <AlertTriangle className="w-4 h-4 shrink-0" />
+            <span>{saveError}</span>
+          </div>
+          <button
+            type="button"
+            onClick={finishAndSaveMock}
+            className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold cursor-pointer shrink-0"
+          >
+            Retry Save Report
+          </button>
+        </div>
+      )}
 
       {/* Resume Banner if an autosaved exam exists */}
       {!activeTest && resumableSession && (
