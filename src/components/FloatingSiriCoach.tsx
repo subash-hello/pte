@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Mic, X, Loader2, Maximize2, Minimize2 } from 'lucide-react';
 import { usePathname } from 'next/navigation';
+import { authFetch } from '@/lib/session';
 
 export default function FloatingSiriCoach() {
   const [isOpen, setIsOpen] = useState(false);
@@ -114,9 +115,8 @@ export default function FloatingSiriCoach() {
     const newHistory = [...chatHistory, { role: 'user', content: transcript }];
 
     try {
-      const res = await fetch('/api/tutor', {
+      const res = await authFetch('/api/tutor', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           userMessage: `[CONTEXT: The student is on PTE page: ${pathname}]\n${transcript}\n(Keep your response very short, 1-2 friendly sentences. Speak clearly to coach their PTE score.)`,
           messages: chatHistory,

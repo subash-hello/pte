@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyApprovedAuth } from "@/lib/auth";
 import { generateTutorResponse } from "@/lib/gemini";
+import { supabaseStore } from "@/server/db/supabaseStore";
 
 export async function POST(req: NextRequest) {
   const auth = await verifyApprovedAuth(req);
@@ -14,19 +15,31 @@ export async function POST(req: NextRequest) {
   try {
     const { messages, userMessage } = await req.json();
 
-    if (!userMessage || typeof userMessage !== "string") {
+    if (!userMessage || typeof userMessage !== "string" || !userMessage.trim()) {
       return NextResponse.json(
-        { success: false, error: "Invalid user message" },
+        { success: false, error: "Please enter a question for the AI Tutor." },
         { status: 400 }
       );
     }
 
-    const reply = await generateTutorResponse(messages || [], userMessage);
+    // Read admin-configured model if available
+    let configuredModel = "gemini-2.5-flash";
+    try {
+      const cfg = await supabaseStore.getCollection<any>("ai_config");
+      if (cfg?.[0]?.model) configuredModel = cfg[0].model;
+    } catch {}
+
+    const result = await generateTutorResponse(messages || [], userMessage.trim(), {
+      name: auth.user.name,
+      targetGse: Number(auth.user.pteGoal) || 79,
+      progress: auth.user.progress,
+      model: configuredModel,
+    });
 
     return NextResponse.json({
       success: true,
-      reply,
-      aiEvaluated: true,
+      reply: result.reply,
+      aiEvaluated: result.aiEvaluated,
     });
   } catch (error: any) {
     console.error("API Tutor Route Error:", error);

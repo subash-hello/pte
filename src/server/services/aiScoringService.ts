@@ -17,7 +17,8 @@ export const aiScoringService = {
     messages: { role: string; content: string }[],
     userMessage: string
   ): Promise<string> {
-    return generateTutorResponse(messages, userMessage);
+    const res = await generateTutorResponse(messages, userMessage);
+    return res.reply;
   }
 };
 

@@ -112,50 +112,74 @@ Return ONLY valid JSON:
   }
 }
 
-// ULTRA-FAST AI TUTOR CONVERSATION ENGINE
+// FULL-CAPABILITY AI TUTOR CONVERSATION ENGINE (Gemini 2.5 Flash + Comprehensive PTE Knowledge)
 export async function generateTutorResponse(
   messages: { role: string; content: string }[],
-  userMessage: string
-): Promise<string> {
+  userMessage: string,
+  studentContext?: { name?: string; targetGse?: number; progress?: any; model?: string }
+): Promise<{ reply: string; aiEvaluated: boolean }> {
+  const firstName = studentContext?.name ? studentContext.name.split(" ")[0] : "there";
+  const targetGse = studentContext?.targetGse || 79;
+
   if (!ai || !apiKey) {
-    return getFallbackTutorResponse(userMessage);
+    return { reply: getComprehensivePteTutorReply(userMessage, firstName, targetGse), aiEvaluated: false };
   }
 
-  const systemKnowledge = `Master Coach AI of Master PTE AI Platform. Software features: Speaking, Writing, Reading, and Listening practice banks, timed Full Mock Exams, 90-Band Templates, and AWL Vocabulary.
-Give concise, helpful, structured markdown guidance.`;
+  const prog = studentContext?.progress;
+  const scoreSummary =
+    prog && (prog.speaking || prog.writing || prog.reading || prog.listening)
+      ? `Current student section averages (GSE 10-90): Speaking=${prog.speaking || "untested"}, Writing=${prog.writing || "untested"}, Reading=${prog.reading || "untested"}, Listening=${prog.listening || "untested"}.`
+      : "The student has not recorded section scores yet.";
+
+  const systemInstruction = `You are the Master PTE Academic AI Tutor & Exam Coach inside the Master PTE AI platform.
+Student Name: ${firstName} | Target Score: ${targetGse}+ GSE (Pearson 10-90 scale).
+${scoreSummary}
+
+Your role:
+- Answer ANY question the student asks directly, accurately, and specifically — whether it's about PTE Academic exam tasks (all 20 task types across Speaking, Writing, Reading, Listening), scoring rules, templates, grammar, vocabulary, pronunciation, study plans, mock tests, or essay/summary feedback.
+- If the student pastes an essay, summary, or sentence for review, actually evaluate it on Content, Form, Grammar, Vocabulary, Spelling, and give concrete corrected sentences plus an estimated GSE score.
+- Use clean markdown formatting (### headings, **bold**, numbered steps, bullet points).
+- Be concise, practical, encouraging, and directly answer what the user asked — never give a generic canned reply.`;
+
+  const modelName = studentContext?.model || "gemini-2.5-flash";
+
+  // Build proper multi-turn contents array
+  const recentHistory = (messages || [])
+    .slice(-8)
+    .filter((m) => m && typeof m.content === "string" && m.content.trim().length > 0)
+    .map((m) => ({
+      role: m.role === "user" ? "user" : "model",
+      parts: [{ text: m.content }],
+    }));
+
+  // Ensure the final turn is the current userMessage
+  const lastMsg = recentHistory[recentHistory.length - 1];
+  if (!lastMsg || lastMsg.role !== "user" || lastMsg.parts[0].text !== userMessage) {
+    recentHistory.push({ role: "user", parts: [{ text: userMessage }] });
+  }
 
   try {
     const fetchAiPromise = ai.models.generateContent({
-      model: "gemini-2.5-flash",
-      contents: [
-        {
-          role: "user",
-          parts: [
-            {
-              text: `${systemKnowledge}
-Chat History: ${messages.slice(-3).map((m) => `${m.role}: ${m.content}`).join("\n")}
-User Question: "${userMessage}"`,
-            },
-          ],
-        },
-      ],
+      model: modelName,
+      contents: recentHistory,
       config: {
-        maxOutputTokens: 350,
-        temperature: 0.3,
+        systemInstruction,
+        maxOutputTokens: 1024,
+        temperature: 0.4,
       },
     });
 
-    const timeoutPromise = new Promise<null>((resolve) => setTimeout(() => resolve(null), 3000));
+    const timeoutPromise = new Promise<null>((resolve) => setTimeout(() => resolve(null), 18000));
     const response: any = await Promise.race([fetchAiPromise, timeoutPromise]);
 
-    if (!response || !response.text) {
-      return getFallbackTutorResponse(userMessage);
+    if (!response || !response.text || !response.text.trim()) {
+      return { reply: getComprehensivePteTutorReply(userMessage, firstName, targetGse), aiEvaluated: false };
     }
 
-    return response.text;
+    return { reply: response.text.trim(), aiEvaluated: true };
   } catch (error) {
     console.error("Gemini Tutor Error:", error);
-    return getFallbackTutorResponse(userMessage);
+    return { reply: getComprehensivePteTutorReply(userMessage, firstName, targetGse), aiEvaluated: false };
   }
 }
 
@@ -243,50 +267,121 @@ export function getFallbackEvaluation(
   };
 }
 
-// Fast Fallback AI Tutor responses
-function getFallbackTutorResponse(query: string): string {
+// Comprehensive PTE Academic Knowledge Engine (fallback if Gemini API key is unavailable or timed out)
+function getComprehensivePteTutorReply(query: string, firstName: string, targetGse: number): string {
   const q = query.toLowerCase();
 
-  if (q.includes("software") || q.includes("platform") || q.includes("feature") || q.includes("how this works")) {
-    return `### 🚀 Master PTE AI Platform Guide
+  if (q.includes("read aloud") || q.includes("ra ") || q.includes("oral fluency") || q.includes("pronunciation")) {
+    return `### 🗣️ Read Aloud & Oral Fluency Strategy (${targetGse}+ GSE)
 
-Here is the complete breakdown of your preparation platform:
-
-1. **Practice Question Databank**:
-   - **Speaking**: Read Aloud, Repeat Sentence, Describe Image, Re-tell Lecture, Answer Short Question.
-   - **Writing**: Summarize Written Text, Write Essay.
-   - **Reading**: FIB R&W, MCMA, Re-order Paragraphs, FIB Reading, MCSA.
-   - **Listening**: Summarize Spoken Text, MCMA, FIB Listening, HCS, MCSA, SMW, HIW, Write from Dictation.
-
-2. **Timed Full Mock Exams**: Launch timed mock exams with autosave, microphone checks, and official GSE scorecards.
-3. **Server-Side AI Scoring**: Evaluates objective items against answer keys and Speaking/Writing with Gemini + Pearson GSE rubrics.
-4. **90-Band Templates & AWL Vocabulary**: Access Describe Image, Essay, and RL formulas under **Templates**.`;
+1. **Chunking (3–5 Word Phrases)**: Group words naturally using punctuation instead of reading word-by-word.
+2. **Never Self-Correct**: If you stumble on a word, keep moving smoothly. Pausing or repeating a word hurts Oral Fluency far more than one missed word.
+3. **Natural Pitch & Stress**: Stress content words (nouns, verbs, adjectives) and keep function words (*the, of, to*) light and smooth.
+4. **Mic Positioning**: Keep your microphone slightly below your mouth (2–3 cm) to avoid heavy breath pops.
+5. **Cross-Score Impact**: Read Aloud contributes heavily to **both Speaking and Reading**!`;
   }
 
-  if (q.includes("describe image") || q.includes("template")) {
-    return `### 📊 90-Band Describe Image Formula
+  if (q.includes("repeat sentence") || q.includes("rs ")) {
+    return `### 🔄 Repeat Sentence (RS) Mastery
+
+- **Weightage**: One of the highest-scoring items in PTE — boosts **both Speaking and Listening**.
+- **Meaning First**: Don't memorize individual words; visualize the meaning in two halves (Subject + Action, then Detail).
+- **Fluency Rule**: Aim to repeat at least **70–80% of the words in the exact order** with zero hesitation.
+- **Note-Taking Option**: Only jot down the first letter of each word if the sentence is very long (12+ words); otherwise listen purely for meaning.`;
+  }
+
+  if (q.includes("describe image") || q.includes("chart") || q.includes("graph")) {
+    return `### 📊 90-Band Describe Image Template (40 Seconds)
 
 1. **Introduction**: *"The given chart provides key information about [Title of Chart]."*
-2. **Highest Point**: *"Looking closely at the data, the highest value can be seen in [Category], which accounts for [Highest % / Value]."*
-3. **Lowest Point**: *"On the other hand, the lowest figure is registered in [Category], which stands at [Lowest % / Value]."*
-4. **Overall Trend**: *"Additionally, there is a noticeable upward trend over the given period."*
-5. **Conclusion**: *"In conclusion, the chart highlights significant variations across all categories."*
+2. **Highest Point**: *"Looking closely at the data, the highest figure can be seen in [Category], which accounts for [Value]."*
+3. **Lowest Point**: *"On the other hand, the lowest figure is registered in [Category], standing at [Value]."*
+4. **Comparison / Trend**: *"Furthermore, there is a clear upward/downward trend across the remaining categories."*
+5. **Conclusion**: *"In conclusion, the image highlights notable variations across all measured groups."*
 
-👉 **Pro Tip**: Speak continuously for 30–35 seconds without hesitating or self-correcting!`;
+- **Pro Tip**: Speak continuously for **28–35 seconds** with steady rhythm. Fluency and Pronunciation carry the majority of marks.`;
   }
 
-  if (q.includes("essay") || q.includes("write essay")) {
-    return `### ✍️ Band-9 PTE Essay Structure (200–300 Words)
+  if (q.includes("retell") || q.includes("re-tell") || q.includes("lecture")) {
+    return `### 🎙️ Re-tell Lecture (RL) High-Score Formula
 
-- **Paragraph 1: Introduction (40–50 words)**: Paraphrase prompt + thesis statement.
-- **Paragraph 2: Body 1 (70–80 words)**: *"On the one hand, a major argument supporting this view is..."*
-- **Paragraph 3: Body 2 (70–80 words)**: *"On the other hand, another crucial aspect is..."*
-- **Paragraph 4: Conclusion (30–40 words)**: Summary of main arguments.
-
-👉 Keep word count strictly between **220 and 280 words**!`;
+1. **During Audio**: Write down **8–12 noun phrases / key terms** (ignore filler words).
+2. **Template**:
+   - *"The speaker delivered an informative lecture about [Main Topic]."*
+   - *"Firstly, the lecturer emphasized [Keyword 1] and [Keyword 2]."*
+   - *"Additionally, the talk highlighted [Keyword 3] in relation to [Keyword 4]."*
+   - *"In conclusion, the lecture provided valuable insights into [Main Topic]."*
+3. **Target Duration**: Speak smoothly for **30–35 seconds** without pauses.`;
   }
 
-  return `### 🤖 PTE Master Coach Advice
+  if (q.includes("essay") || q.includes("write essay") || q.includes("writing")) {
+    return `### ✍️ Band-9 PTE Write Essay Structure (200–300 Words)
 
-I can help you with all 20 PTE Academic item types, timed Mock Exams, Describe Image & Essay templates, and GSE scoring strategies!`;
+- **Paragraph 1 — Introduction (45–55 words)**: Paraphrase the prompt + clear thesis statement.
+- **Paragraph 2 — Body 1 (75–85 words)**: Topic sentence (*"On the one hand, a primary argument supporting this view is..."*) + concrete academic example + explanation.
+- **Paragraph 3 — Body 2 (75–85 words)**: Second angle or counter-argument (*"Conversely, another critical perspective to consider is..."*) + supporting evidence.
+- **Paragraph 4 — Conclusion (35–45 words)**: Summarize both points and restate your position.
+
+- **Strict Rules**: Stay between **220 and 280 words**, zero spelling mistakes, and use varied complex sentences (*Although..., Whereas..., Consequently...*).`;
+  }
+
+  if (q.includes("summarize written") || q.includes("swt")) {
+    return `### 📝 Summarize Written Text (SWT) Rules
+
+- **Strict Form**: Must be **ONE single sentence** ending with a single full stop (**.**), between **5 and 75 words** (aim for **40–60 words**).
+- **Method**: Pick 2–3 main ideas from different paragraphs and join them using connectors like *, while ...*, *, whereas ...*, or *, which ...*.
+- **Check**: No bullet points, no all-caps, and no extra full stops inside the sentence!`;
+  }
+
+  if (q.includes("dictation") || q.includes("wfd") || q.includes("listening") || q.includes("sst") || q.includes("spoken text")) {
+    return `### 🎧 Listening High-Weightage Strategy (WFD & SST)
+
+1. **Write From Dictation (WFD)**:
+   - Worth massive marks in **both Listening and Writing**.
+   - Capitalize the first word, check singular/plural (*-s*), past tense (*-ed*), and end with a full stop.
+   - Listen for sentence meaning first, then verify every word's spelling.
+2. **Summarize Spoken Text (SST)**:
+   - Strict word count: **50–70 words** (aim for **58–65 words**).
+   - Capture 5–7 key nouns/phrases from the lecture and write 3–4 grammatically clean sentences.`;
+  }
+
+  if (q.includes("reading") || q.includes("blank") || q.includes("fib") || q.includes("reorder") || q.includes("re-order")) {
+    return `### 📖 Reading Mastery (FIB & Re-order Paragraphs)
+
+1. **Fill in the Blanks (R&W + Reading)**:
+   - Check grammar first: part of speech needed (noun, verb, adjective, adverb), subject-verb agreement, and prepositions (*rely **on***, *contribute **to***).
+   - Look for **academic collocations** (e.g., *significant impact*, *empirical evidence*, *rapidly expanding*).
+2. **Re-order Paragraphs**:
+   - Find the **independent topic sentence** first (no pronouns like *However, This, They, It* at the start).
+   - Pair sentences by pronoun references and chronological/cause-effect links — Pearson awards 1 point per **correct adjacent pair**.`;
+  }
+
+  if (q.includes("study plan") || q.includes("daily") || q.includes("79") || q.includes("85") || q.includes("schedule") || q.includes("roadmap")) {
+    return `### 📈 Daily Study Plan for ${targetGse}+ GSE (${firstName})
+
+1. **Speaking (25 mins)**: 10 Read Aloud + 15 Repeat Sentence + 4 Describe Image.
+2. **Listening (20 mins)**: 15 Write From Dictation + 2 Summarize Spoken Text.
+3. **Reading (25 mins)**: 8 Reading & Writing FIB + 5 Reading FIB + 3 Re-order Paragraphs.
+4. **Writing (20 mins)**: 2 Summarize Written Text + 1 timed 20-minute Write Essay.
+5. **Weekly Benchmark**: Take 1 timed **Full Mock Exam** every weekend and review your lowest enabling skill in **Progress**.`;
+  }
+
+  if (q.includes("score") || q.includes("band") || q.includes("ielts") || q.includes("gse")) {
+    return `### 🎯 PTE GSE (10–90) to IELTS Band Conversion
+
+- **84–90 GSE** → IELTS **9.0** (Superior)
+- **79–83 GSE** → IELTS **8.0** (Proficient Plus)
+- **65–78 GSE** → IELTS **7.0** (Proficient)
+- **50–64 GSE** → IELTS **6.0** (Competent)
+
+**Top 4 Highest-Impact Tasks**: Write From Dictation, Repeat Sentence, Read Aloud, and Reading & Writing Fill in the Blanks account for over 60% of your total score!`;
+  }
+
+  return `### 🤖 PTE AI Coach — Ready to Help, ${firstName}!
+
+Ask me anything specific about your **${targetGse}+ GSE** preparation, for example:
+- **Paste an Essay or Summary** and I'll grade it and fix grammar mistakes.
+- **Task Strategies**: *"How do I score 85+ in Repeat Sentence?"*, *"Explain Re-order Paragraphs pair scoring"*, or *"Give me the Describe Image template"*.
+- **Daily Plans**: *"Create a 2-week study plan for ${targetGse}+ GSE"*.
+- **Mock Tests**: *"How do I review my mock test scorecard?"*`;
 }
