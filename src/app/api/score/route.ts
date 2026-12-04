@@ -372,10 +372,15 @@ export async function POST(req: NextRequest) {
         })
         .catch((e) => console.warn("Supabase practice save warning:", e));
 
-      // Update user XP & section progress in Supabase Auth
+      // Update user XP, lastActive & section progress in Supabase Auth
+      let updatedXp: number | undefined;
+      let updatedStreak: number | undefined;
       const fresh = await supabaseAuthAdapter.getUserById(uid);
       if (fresh) {
         const nextXp = (Number(fresh.xp) || 0) + 15;
+        const nextStreak = Math.max(1, Number(fresh.streak) || 1);
+        updatedXp = nextXp;
+        updatedStreak = nextStreak;
         const prevSec = Number((fresh.progress as any)?.[section]) || 0;
         const nextSec =
           prevSec > 0
@@ -384,7 +389,8 @@ export async function POST(req: NextRequest) {
         await supabaseAuthAdapter
           .updateUser(uid, {
             xp: nextXp,
-            streak: Math.max(1, Number(fresh.streak) || 1),
+            streak: nextStreak,
+            lastActive: new Date().toISOString(),
             progress: {
               ...fresh.progress,
               completedCount: (Number(fresh.progress?.completedCount) || 0) + 1,
@@ -394,6 +400,19 @@ export async function POST(req: NextRequest) {
           })
           .catch(() => {});
       }
+
+      return NextResponse.json({
+        success: true,
+        evaluation,
+        updatedXp,
+        updatedStreak,
+        score: {
+          overall: evaluation.overallScore,
+          enablingSkills: evaluation.enablingSkills,
+          feedback: evaluation.feedbackDetails,
+          explanation: evaluation.explanation,
+        },
+      });
     }
 
     return NextResponse.json({

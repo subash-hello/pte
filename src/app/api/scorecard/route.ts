@@ -53,14 +53,17 @@ export async function POST(request: NextRequest) {
       totalQuestions: Number(totalQuestions) || 0,
     });
 
-    // Update user's real progress & XP in Supabase Auth (single source of truth)
+    // Update user's real progress, lastActive & XP in Supabase Auth (single source of truth)
     const earnedXp = 50;
+    let updatedXp: number | undefined;
     const fresh = await supabaseAuthAdapter.getUserById(uid);
     if (fresh) {
       const nextXp = (Number(fresh.xp) || 0) + earnedXp;
+      updatedXp = nextXp;
       await supabaseAuthAdapter.updateUser(uid, {
         xp: nextXp,
         streak: Math.max(1, Number(fresh.streak) || 1),
+        lastActive: new Date().toISOString(),
         progress: {
           ...fresh.progress,
           completedCount: (Number(fresh.progress?.completedCount) || 0) + 1,
@@ -73,7 +76,7 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    return NextResponse.json({ success: true, scorecardId: scorecard._id, scorecard });
+    return NextResponse.json({ success: true, scorecardId: scorecard._id, scorecard, updatedXp });
   } catch (error: any) {
     return NextResponse.json(
       { success: false, error: error.message || 'Failed to save scorecard' },

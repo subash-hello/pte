@@ -247,6 +247,29 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     return () => clearInterval(interval);
   }, []);
 
+  // Instant XP & streak sync whenever a student completes a scored item or mock test
+  useEffect(() => {
+    const handleUserUpdated = (e: Event) => {
+      const detail = (e as CustomEvent)?.detail;
+      if (!detail) return;
+      if (typeof detail.xp === 'number') setXp(detail.xp);
+      if (typeof detail.streak === 'number') setStreak(detail.streak);
+      setUser((prev: any) => {
+        if (!prev) return prev;
+        const merged = {
+          ...prev,
+          ...(typeof detail.xp === 'number' ? { xp: detail.xp } : {}),
+          ...(typeof detail.streak === 'number' ? { streak: detail.streak } : {}),
+        };
+        const token = getToken();
+        if (token) setSession(token, merged);
+        return merged;
+      });
+    };
+    window.addEventListener('pte-user-updated', handleUserUpdated);
+    return () => window.removeEventListener('pte-user-updated', handleUserUpdated);
+  }, []);
+
   const searchableItems = [
     { name: 'Dashboard Home', type: 'Overview', href: '/dashboard', icon: LayoutDashboard },
     { name: 'Quick Diagnostic Test (15 Min)', type: 'Diagnostic', href: '/dashboard?tab=diagnostic', icon: Sparkles },

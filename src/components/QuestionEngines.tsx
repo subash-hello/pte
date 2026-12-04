@@ -173,6 +173,13 @@ export default function QuestionEngine({
       };
       setSubmittedScore(evalScore);
       setShowExplanation(true);
+      if (typeof window !== "undefined" && data.updatedXp !== undefined) {
+        window.dispatchEvent(
+          new CustomEvent("pte-user-updated", {
+            detail: { xp: data.updatedXp, streak: data.updatedStreak },
+          })
+        );
+      }
       if (onAnswerSubmit) onAnswerSubmit(activeAnswer, evalScore);
     } catch (err: any) {
       setScoringError(err.message || "Network error while contacting the scoring service. No score was generated.");

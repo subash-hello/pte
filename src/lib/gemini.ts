@@ -228,16 +228,20 @@ export function getFallbackEvaluation(
 
   // 3. Summarize Written Text
   if (type.includes("summarize") || type.includes("swt")) {
-    const swtResult = scoreSummarizeWrittenText(userAnswer, Array.isArray(answerKey) ? answerKey : ["education", "technology", "research"]);
+    const swtResult = scoreSummarizeWrittenText(
+      userAnswer,
+      Array.isArray(answerKey) && answerKey.length > 0 ? answerKey : [],
+      promptPassage
+    );
     return {
       overallScore: swtResult.overall,
       enablingSkills: {
         form: swtResult.form * 80 + 10,
-        grammar: swtResult.overall,
-        vocabulary: swtResult.overall,
+        grammar: swtResult.grammar * 40 + 10,
+        vocabulary: swtResult.vocabulary * 40 + 10,
       },
       feedbackDetails: swtResult.feedback,
-      explanation: "Evaluated using Summarize Written Text single-sentence syntax and keyword extraction rules.",
+      explanation: "Evaluated using Summarize Written Text single-sentence form, source keyword coverage, grammar, and vocabulary rubrics.",
       aiEvaluated: false,
     };
   }

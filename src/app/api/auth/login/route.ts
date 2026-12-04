@@ -30,16 +30,20 @@ export async function POST(request: NextRequest) {
 
     const user = supaResult.user;
     const nextVersion = (user.tokenVersion || 0) + 1;
-    user.tokenVersion = nextVersion;
+    const nowIso = new Date().toISOString();
 
-    // Non-blocking session metadata update so login returns in < 400ms
-    supabaseAuthAdapter
+    // Await tokenVersion persistence BEFORE issuing JWT so immediate /api/auth/me never sees stale tokenVersion (fixes 3-5x login bounce)
+    const updatedUser = await supabaseAuthAdapter
       .updateUser(user.id, {
         tokenVersion: nextVersion,
-        lastActive: new Date().toISOString(),
-        lastLoginAt: new Date().toISOString(),
+        lastActive: nowIso,
+        lastLoginAt: nowIso,
       })
-      .catch(() => {});
+      .catch(() => null);
+
+    // If update failed for any reason, keep the existing persisted tokenVersion so JWT always matches Supabase
+    user.tokenVersion = updatedUser ? nextVersion : (user.tokenVersion || 0);
+    user.lastActive = nowIso;
 
     const token = generateToken(user);
 

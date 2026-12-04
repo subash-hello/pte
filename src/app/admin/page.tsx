@@ -76,6 +76,7 @@ function AdminCommandCenterInner() {
   const [alertsLog, setAlertsLog] = useState<any[]>([]);
   const [contentItems, setContentItems] = useState<any[]>([]);
   const [activeSessions, setActiveSessions] = useState<any[]>([]);
+  const [dailyActiveUsersCount, setDailyActiveUsersCount] = useState<number>(0);
   const [resultsList, setResultsList] = useState<any[]>([]);
   const [pdfList, setPdfList] = useState<any[]>([]);
   const [currentUserSession, setCurrentUserSession] = useState<any>(null);
@@ -237,6 +238,7 @@ function AdminCommandCenterInner() {
       if (activityRes.ok) {
         const d = await activityRes.json();
         if (Array.isArray(d.sessions)) setActiveSessions(d.sessions);
+        if (typeof d.dailyActiveUsers === 'number') setDailyActiveUsersCount(d.dailyActiveUsers);
       }
       if (resultsRes.ok) {
         const d = await resultsRes.json();
@@ -1006,7 +1008,7 @@ function AdminCommandCenterInner() {
                   </div>
                   <div>
                     <h3 className="text-3xl font-black text-slate-900 font-satoshi tracking-tight">
-                      {activeSessions.length}
+                      {Math.max(dailyActiveUsersCount, activeSessions.length)}
                     </h3>
                     <p className="text-[11px] font-bold text-emerald-600 mt-2 flex items-center gap-1">
                       <span>↗</span> Active in last 24h
@@ -2605,22 +2607,14 @@ function AdminCommandCenterInner() {
                     </div>
 
                     <div className="flex items-center justify-end gap-2 shrink-0">
-                      {pdf.fileData ? (
-                        <a
-                          href={pdf.fileData}
-                          download={pdf.fileName || `${pdf.title}.pdf`}
-                          className="px-3 py-1.5 bg-indigo-50 text-indigo-600 hover:bg-indigo-100 rounded-lg text-xs font-extrabold flex items-center gap-1"
-                        >
-                          <Download className="w-3.5 h-3.5" /> Download
-                        </a>
-                      ) : pdf.url ? (
-                        <a
-                          href={pdf.url}
-                          className="px-3 py-1.5 bg-indigo-50 text-indigo-600 hover:bg-indigo-100 rounded-lg text-xs font-extrabold flex items-center gap-1"
-                        >
-                          Open
-                        </a>
-                      ) : null}
+                      <a
+                        href={`/api/files/download?id=${encodeURIComponent(fId)}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-3 py-1.5 bg-indigo-50 text-indigo-600 hover:bg-indigo-100 rounded-lg text-xs font-extrabold flex items-center gap-1"
+                      >
+                        <Download className="w-3.5 h-3.5" /> Open PDF
+                      </a>
                       <button
                         onClick={() => handleDeleteFile(fId)}
                         className="p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg cursor-pointer"
@@ -3365,11 +3359,21 @@ function AdminCommandCenterInner() {
               </div>
             )}
 
-            <div className="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-100 text-xs">
-              <div className="text-[10px] font-black uppercase text-indigo-600 mb-1">AI Examiner Feedback</div>
+            <div className="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-100 text-xs space-y-2">
+              <div className="text-[10px] font-black uppercase text-indigo-600">AI Examiner Feedback</div>
               <p className="text-slate-700 font-medium leading-relaxed">
                 {viewingResultFeedback.explanation || 'Evaluated against Pearson PTE Academic GSE rubrics.'}
               </p>
+              {Array.isArray(viewingResultFeedback.feedbackDetails) && viewingResultFeedback.feedbackDetails.length > 0 && (
+                <ul className="space-y-1 pt-1 border-t border-indigo-100/80">
+                  {viewingResultFeedback.feedbackDetails.map((tip: string, i: number) => (
+                    <li key={i} className="text-slate-700 font-medium flex items-start gap-1.5">
+                      <span className="text-indigo-600 font-black">•</span>
+                      <span>{tip}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
 
             {Array.isArray(viewingResultFeedback.questionResults) && viewingResultFeedback.questionResults.length > 0 && (

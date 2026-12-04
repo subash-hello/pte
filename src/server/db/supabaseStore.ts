@@ -69,11 +69,34 @@ function getDefaultCollection(name: CollectionName): any[] {
 
 export const supabaseStore = {
   /**
-   * Read a collection from Supabase Storage (with fallback to defaults)
+   * Read a collection from Supabase Storage (cache-busted so serverless Lambdas always see fresh writes)
    */
   async getCollection<T = any>(name: CollectionName): Promise<T[]> {
     try {
       await ensureBucket();
+
+      // Primary path: signed URL + cache-buster + no-store to bypass Supabase Storage edge CDN caching
+      const { data: signed, error: signErr } = await supabaseAdmin.storage
+        .from(BUCKET_NAME)
+        .createSignedUrl(`${name}.json`, 60);
+
+      if (!signErr && signed?.signedUrl) {
+        const sep = signed.signedUrl.includes('?') ? '&' : '?';
+        const res = await fetch(`${signed.signedUrl}${sep}_cb=${Date.now()}`, {
+          cache: 'no-store',
+          headers: { 'Cache-Control': 'no-cache, no-store' },
+        });
+        if (res.ok) {
+          const text = await res.text();
+          const parsed = JSON.parse(text);
+          if (Array.isArray(parsed)) {
+            memoryCache.set(name, parsed);
+            return parsed as T[];
+          }
+        }
+      }
+
+      // Fallback: direct SDK download
       const { data, error } = await supabaseAdmin.storage.from(BUCKET_NAME).download(`${name}.json`);
       if (!error && data) {
         const text = await data.text();
@@ -97,7 +120,7 @@ export const supabaseStore = {
   },
 
   /**
-   * Save an entire collection into Supabase Storage
+   * Save an entire collection into Supabase Storage with cacheControl: '0'
    */
   async saveCollection<T = any>(name: CollectionName, items: T[]): Promise<boolean> {
     memoryCache.set(name, items);
@@ -109,6 +132,7 @@ export const supabaseStore = {
         .from(BUCKET_NAME)
         .upload(`${name}.json`, blob, {
           contentType: 'application/json',
+          cacheControl: '0',
           upsert: true,
         });
       return !error;

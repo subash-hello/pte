@@ -1,471 +1,334 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
-import { 
-  Headphones, Mic, Volume2, CheckCircle2, AlertCircle, Play, Square, 
-  Sparkles, ArrowRight, Shield, RefreshCw, VolumeX, Check, Info, Radio
-} from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useState, useRef, useEffect } from 'react';
+import { Volume2, Mic, CheckCircle2, Play, Square, ArrowRight, ShieldCheck, AlertTriangle, Loader2 } from 'lucide-react';
 
 interface MockTestEquipmentCheckProps {
-  testTitle: string;
-  onProceed: () => void;
-  onCancel: () => void;
+  onComplete?: () => void;
+  onProceed?: () => void;
+  onCancel?: () => void;
+  testTitle?: string;
 }
 
+const SAMPLE_AUDIO_URL =
+  '/api/tts?sample=1&voice=en-AU&text=' +
+  encodeURIComponent(
+    'This is an official PTE Academic audio verification test. If you can hear this voice clearly, check the box below to confirm your headphones.'
+  );
+
 export default function MockTestEquipmentCheck({
-  testTitle,
+  onComplete,
   onProceed,
   onCancel,
+  testTitle = 'Full-Length PTE Academic Mock Test',
 }: MockTestEquipmentCheckProps) {
-  // Equipment step status
-  const [isPlayingAudio, setIsPlayingAudio] = useState(false);
-  const [audioTested, setAudioTested] = useState(false);
+  const handleProceed = () => {
+    if (onProceed) onProceed();
+    else if (onComplete) onComplete();
+  };
+  const [samplePlayed, setSamplePlayed] = useState(false);
+  const [audioConfirmed, setAudioConfirmed] = useState(false);
+  const [isPlayingSample, setIsPlayingSample] = useState(false);
+  const [isLoadingSample, setIsLoadingSample] = useState(false);
+  const [audioError, setAudioError] = useState<string | null>(null);
 
-  const [isRecording, setIsRecording] = useState(false);
-  const [recordingSeconds, setRecordingSeconds] = useState(0);
-  const [micAudioUrl, setMicAudioUrl] = useState<string | null>(null);
-  const [isPlayingRecorded, setIsPlayingRecorded] = useState(false);
   const [micTested, setMicTested] = useState(false);
-  const [micVolumeLevel, setMicVolumeLevel] = useState(0);
+  const [isRecording, setIsRecording] = useState(false);
+  const [recordingUrl, setRecordingUrl] = useState<string | null>(null);
+  const [micError, setMicError] = useState<string | null>(null);
+  const [audioLevel, setAudioLevel] = useState(0);
 
-  const [agreedToRules, setAgreedToRules] = useState(false);
-
+  const sampleAudioRef = useRef<HTMLAudioElement | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
-  const audioChunksRef = useRef<Blob[]>([]);
-  const animationFrameRef = useRef<number | null>(null);
-  const audioContextRef = useRef<AudioContext | null>(null);
-  const recordedAudioElemRef = useRef<HTMLAudioElement | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
+  const streamRef = useRef<MediaStream | null>(null);
+  const analyserRef = useRef<AnalyserNode | null>(null);
+  const animFrameRef = useRef<number | null>(null);
 
-  // Clean up media streams and audio context on unmount
   useEffect(() => {
     return () => {
-      if (animationFrameRef.current) cancelAnimationFrame(animationFrameRef.current);
-      if (audioContextRef.current && audioContextRef.current.state !== 'closed') {
-        audioContextRef.current.close().catch(() => {});
+      if (sampleAudioRef.current) sampleAudioRef.current.pause();
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach((track) => track.stop());
       }
+      if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
     };
   }, []);
 
-  // 1. Play synthesized sample audio tone / speech
-  const handlePlaySampleAudio = () => {
-    if (isPlayingAudio) return;
-    setIsPlayingAudio(true);
+  const handlePlaySample = async () => {
+    setAudioError(null);
+    if (!sampleAudioRef.current) return;
 
+    if (isPlayingSample) {
+      sampleAudioRef.current.pause();
+      setIsPlayingSample(false);
+      return;
+    }
+
+    setIsLoadingSample(true);
     try {
-      // Use Web Speech API or Web Audio tone
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-        const utterance = new SpeechSynthesisUtterance(
-          "Welcome to the Pearson PTE Academic Equipment Check. If you can hear this voice clearly in your headset, your sound system is functioning properly."
-        );
-        utterance.rate = 0.95;
-        utterance.pitch = 1.0;
-        utterance.onend = () => {
-          setIsPlayingAudio(false);
-          setAudioTested(true);
-        };
-        utterance.onerror = () => {
-          setIsPlayingAudio(false);
-          setAudioTested(true);
-        };
-        window.speechSynthesis.speak(utterance);
-      } else {
-        // Fallback tone
-        const AudioContextClass = (window as any).AudioContext || (window as any).webkitAudioContext;
-        const ctx = new AudioContextClass();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.frequency.setValueAtTime(440, ctx.currentTime);
-        gain.gain.setValueAtTime(0.3, ctx.currentTime);
-        osc.start();
-        setTimeout(() => {
-          osc.stop();
-          ctx.close();
-          setIsPlayingAudio(false);
-          setAudioTested(true);
-        }, 2000);
-      }
-    } catch (e) {
-      setIsPlayingAudio(false);
-      setAudioTested(true);
+      sampleAudioRef.current.currentTime = 0;
+      await sampleAudioRef.current.play();
+      setIsLoadingSample(false);
+      setIsPlayingSample(true);
+    } catch {
+      setIsLoadingSample(false);
+      setIsPlayingSample(false);
+      setAudioError('Audio playback failed in this browser. Please check speaker permissions and retry.');
     }
   };
 
-  // 2. Microphone testing with live waveform & playback
-  const handleStartMicRecording = async () => {
+  const handleStartMicTest = async () => {
+    setMicError(null);
+    setRecordingUrl(null);
+    chunksRef.current = [];
+
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      audioChunksRef.current = [];
+      streamRef.current = stream;
 
-      const mediaRecorder = new MediaRecorder(stream);
-      mediaRecorderRef.current = mediaRecorder;
-
-      mediaRecorder.ondataavailable = (event) => {
-        if (event.data.size > 0) {
-          audioChunksRef.current.push(event.data);
-        }
-      };
-
-      mediaRecorder.onstop = () => {
-        const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
-        const url = URL.createObjectURL(audioBlob);
-        setMicAudioUrl(url);
-        stream.getTracks().forEach((track) => track.stop());
-      };
-
-      // Set up volume level meter
-      const AudioContextClass = (window as any).AudioContext || (window as any).webkitAudioContext;
-      const audioCtx = new AudioContextClass();
-      audioContextRef.current = audioCtx;
+      const audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
+      const source = audioCtx.createMediaStreamSource(stream);
       const analyser = audioCtx.createAnalyser();
       analyser.fftSize = 256;
-      const source = audioCtx.createMediaStreamSource(stream);
       source.connect(analyser);
+      analyserRef.current = analyser;
 
       const dataArray = new Uint8Array(analyser.frequencyBinCount);
-      const updateVolume = () => {
-        analyser.getByteFrequencyData(dataArray);
-        let sum = 0;
-        for (let i = 0; i < dataArray.length; i++) {
-          sum += dataArray[i];
-        }
-        const avg = sum / dataArray.length;
-        setMicVolumeLevel(Math.min(100, Math.round((avg / 128) * 100)));
-        animationFrameRef.current = requestAnimationFrame(updateVolume);
+      const updateLevel = () => {
+        if (!analyserRef.current) return;
+        analyserRef.current.getByteFrequencyData(dataArray);
+        const avg = dataArray.reduce((a, b) => a + b, 0) / dataArray.length;
+        setAudioLevel(Math.min(100, Math.round(avg * 1.5)));
+        animFrameRef.current = requestAnimationFrame(updateLevel);
       };
-      updateVolume();
+      updateLevel();
 
-      mediaRecorder.start();
+      const recorder = new MediaRecorder(stream);
+      mediaRecorderRef.current = recorder;
+
+      recorder.ondataavailable = (e) => {
+        if (e.data.size > 0) chunksRef.current.push(e.data);
+      };
+
+      recorder.onstop = () => {
+        const blob = new Blob(chunksRef.current, { type: 'audio/webm' });
+        const url = URL.createObjectURL(blob);
+        setRecordingUrl(url);
+        setMicTested(true);
+        setIsRecording(false);
+        setAudioLevel(0);
+        if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
+        stream.getTracks().forEach((t) => t.stop());
+      };
+
+      recorder.start();
       setIsRecording(true);
-      setRecordingSeconds(0);
 
-      const timer = setInterval(() => {
-        setRecordingSeconds((prev) => {
-          if (prev >= 4) {
-            clearInterval(timer);
-            handleStopMicRecording();
-            return 5;
-          }
-          return prev + 1;
-        });
-      }, 1000);
-    } catch (err) {
-      alert('Microphone access is required to take the PTE speaking test. Please allow microphone permissions in your browser.');
+      setTimeout(() => {
+        if (mediaRecorderRef.current && mediaRecorderRef.current.state === 'recording') {
+          mediaRecorderRef.current.stop();
+        }
+      }, 4000);
+    } catch {
+      setMicError('Microphone access denied. Please allow microphone permissions in your browser settings.');
     }
   };
 
-  const handleStopMicRecording = () => {
+  const handleStopMicTest = () => {
     if (mediaRecorderRef.current && mediaRecorderRef.current.state === 'recording') {
       mediaRecorderRef.current.stop();
     }
-    if (animationFrameRef.current) cancelAnimationFrame(animationFrameRef.current);
-    setIsRecording(false);
-    setMicVolumeLevel(0);
   };
-
-  const handlePlayRecordedVoice = () => {
-    if (!micAudioUrl) return;
-    if (recordedAudioElemRef.current) {
-      recordedAudioElemRef.current.pause();
-    }
-    const audio = new Audio(micAudioUrl);
-    recordedAudioElemRef.current = audio;
-    setIsPlayingRecorded(true);
-    audio.onended = () => {
-      setIsPlayingRecorded(false);
-      setMicTested(true);
-    };
-    audio.play().catch(() => setIsPlayingRecorded(false));
-  };
-
-  const isReadyToStart = audioTested && (micTested || micAudioUrl !== null) && agreedToRules;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/80 backdrop-blur-md font-sans">
-      <motion.div
-        initial={{ opacity: 0, scale: 0.95, y: 15 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.95, y: 15 }}
-        className="bg-white rounded-3xl sm:rounded-[28px] max-w-3xl w-full max-h-[92dvh] overflow-hidden shadow-2xl border border-slate-200 flex flex-col"
-      >
+    <div className="max-w-3xl mx-auto py-8 px-4">
+      <div className="bg-white border border-slate-200 rounded-3xl p-8 shadow-sm space-y-8">
         {/* Header */}
-        <div className="bg-[#0f172a] text-white p-4 sm:p-7 relative overflow-hidden shrink-0">
-          <div className="absolute right-0 top-0 w-64 h-64 bg-indigo-600/20 rounded-full blur-3xl pointer-events-none" />
-          
-          <div className="flex items-start justify-between relative z-10">
-            <div className="flex items-center gap-3.5">
-              <div className="w-12 h-12 rounded-2xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-indigo-400 shrink-0">
-                <Headphones className="w-6 h-6" />
-              </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-extrabold tracking-widest uppercase bg-indigo-500/30 text-indigo-300 border border-indigo-400/30 px-2 py-0.5 rounded-md">
-                    Pearson PTE Exam Simulator
-                  </span>
-                </div>
-                <h2 className="text-xl sm:text-2xl font-black text-white mt-1 tracking-tight">
-                  Headphone & Audio Readiness Check
-                </h2>
-                <p className="text-xs text-slate-300 font-medium mt-0.5">
-                  {testTitle} • Equipment Calibration Required
-                </p>
-              </div>
+        <div className="border-b border-slate-100 pb-6 flex items-start justify-between gap-4">
+          <div>
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-[10px] font-black uppercase tracking-widest mb-2">
+              <ShieldCheck className="w-3.5 h-3.5" /> Official Test Readiness Check
             </div>
-
-            <button
-              onClick={onCancel}
-              className="text-slate-400 hover:text-white p-1.5 rounded-xl hover:bg-white/10 transition-colors"
-              title="Cancel Exam"
-            >
-              ✕
-            </button>
+            <h1 className="text-2xl font-black text-slate-900 tracking-tight">{testTitle}</h1>
+            <p className="text-sm text-slate-500 mt-1">
+              Verify your headphones and microphone before the exam timer begins.
+            </p>
           </div>
         </div>
 
-        {/* Scrollable Body */}
-        <div className="p-6 sm:p-7 overflow-y-auto space-y-6 flex-1">
-          
-          {/* Important Notice Callout */}
-          <div className="p-4 rounded-2xl bg-amber-50/80 border border-amber-200/80 flex items-start gap-3.5">
-            <div className="p-2 rounded-xl bg-amber-100 text-amber-800 shrink-0 mt-0.5">
-              <Headphones className="w-5 h-5" />
+        {/* Step 1: Headset / Audio Check */}
+        <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${audioConfirmed ? 'bg-emerald-100 text-emerald-600' : 'bg-indigo-100 text-indigo-600'}`}>
+                <Volume2 className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="text-sm font-black text-slate-900">1. Headset &amp; Speaker Check</h3>
+                <p className="text-xs text-slate-500">Play the human neural voice sample and confirm you can hear it clearly.</p>
+              </div>
             </div>
-            <div>
-              <h4 className="text-xs font-black text-amber-950 uppercase tracking-wide">
-                Please Put On Your Headphones / Headset Now
-              </h4>
-              <p className="text-xs text-amber-900 font-medium mt-0.5 leading-relaxed">
-                PTE Academic requires a working headset with microphone. To ensure accurate AI speech evaluation and clear audio playback during the exam, please complete the checks below.
-              </p>
-            </div>
+            {audioConfirmed && (
+              <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
+                <CheckCircle2 className="w-3.5 h-3.5" /> Audio Verified
+              </span>
+            )}
           </div>
 
-          {/* 2-Column Equipment Check Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            
-            {/* Step 1: Headphone & Sound Check */}
-            <div className={`p-5 rounded-2xl border transition-all ${
-              audioTested ? 'bg-emerald-50/40 border-emerald-200' : 'bg-slate-50 border-slate-200'
-            }`}>
-              <div className="flex items-center justify-between mb-3">
-                <div className="flex items-center gap-2">
-                  <Volume2 className="w-4 h-4 text-indigo-600" />
-                  <h4 className="text-xs font-extrabold text-slate-900 uppercase tracking-wider">
-                    1. Headset Sound Check
-                  </h4>
-                </div>
-                {audioTested && (
-                  <span className="text-[10px] font-extrabold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md flex items-center gap-1">
-                    <Check className="w-3 h-3" /> Audio Verified
-                  </span>
-                )}
-              </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={handlePlaySample}
+              disabled={isLoadingSample}
+              className="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white text-xs font-bold flex items-center gap-2 transition cursor-pointer"
+            >
+              {isLoadingSample ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : isPlayingSample ? (
+                <Square className="w-3.5 h-3.5 fill-current" />
+              ) : (
+                <Play className="w-3.5 h-3.5 fill-current" />
+              )}
+              {isLoadingSample ? 'Loading Sample...' : isPlayingSample ? 'Stop Sample' : samplePlayed ? 'Replay Sample Audio' : 'Play Sample Audio'}
+            </button>
 
-              <p className="text-xs text-slate-600 font-medium mb-4">
-                Click the button below to play a test audio sample through your headphones.
-              </p>
-
-              <button
-                type="button"
-                onClick={handlePlaySampleAudio}
-                disabled={isPlayingAudio}
-                className={`w-full py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all shadow-xs ${
-                  isPlayingAudio 
-                    ? 'bg-indigo-100 text-indigo-700 border border-indigo-300'
-                    : 'bg-indigo-600 hover:bg-indigo-700 text-white'
-                }`}
-              >
-                {isPlayingAudio ? (
-                  <>
-                    <Radio className="w-4 h-4 animate-pulse text-indigo-600" />
-                    <span>Playing Sound Sample...</span>
-                  </>
-                ) : (
-                  <>
-                    <Play className="w-3.5 h-3.5 fill-current" />
-                    <span>{audioTested ? 'Re-Play Sample Audio' : 'Play Sample Audio'}</span>
-                  </>
-                )}
-              </button>
-
-              <label className="flex items-center gap-2.5 mt-3 cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={audioTested}
-                  onChange={(e) => setAudioTested(e.target.checked)}
-                  className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 w-4 h-4 cursor-pointer"
-                />
-                <span className="text-[11px] font-bold text-slate-700">
-                  I can hear the test sound clearly in both ears
-                </span>
-              </label>
-            </div>
-
-            {/* Step 2: Microphone & Speech Test */}
-            <div className={`p-5 rounded-2xl border transition-all ${
-              micTested ? 'bg-emerald-50/40 border-emerald-200' : 'bg-slate-50 border-slate-200'
-            }`}>
-              <div className="flex items-center justify-between mb-3">
-                <div className="flex items-center gap-2">
-                  <Mic className="w-4 h-4 text-indigo-600" />
-                  <h4 className="text-xs font-extrabold text-slate-900 uppercase tracking-wider">
-                    2. Microphone Check
-                  </h4>
-                </div>
-                {micTested && (
-                  <span className="text-[10px] font-extrabold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md flex items-center gap-1">
-                    <Check className="w-3 h-3" /> Mic Verified
-                  </span>
-                )}
-              </div>
-
-              <p className="text-xs text-slate-600 font-medium mb-3">
-                Say: <em>&quot;Testing microphone one, two, three&quot;</em> and listen back.
-              </p>
-
-              {/* Recording & Playback Controls */}
-              <div className="space-y-2.5">
-                {!isRecording ? (
-                  <button
-                    type="button"
-                    onClick={handleStartMicRecording}
-                    className="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white flex items-center justify-center gap-2 transition-all shadow-xs"
-                  >
-                    <Mic className="w-3.5 h-3.5" />
-                    <span>{micAudioUrl ? 'Re-Record Voice Test (5s)' : 'Record Voice Test (5s)'}</span>
-                  </button>
-                ) : (
-                  <div className="flex items-center gap-3 bg-rose-50 border border-rose-200 p-2.5 rounded-xl">
-                    <div className="w-3 h-3 rounded-full bg-rose-600 animate-ping" />
-                    <span className="text-xs font-bold text-rose-700 font-mono flex-1">
-                      Recording: 00:0{recordingSeconds} / 00:05
-                    </span>
-                    <button
-                      type="button"
-                      onClick={handleStopMicRecording}
-                      className="px-3 py-1 bg-rose-600 text-white text-xs font-bold rounded-lg"
-                    >
-                      Done
-                    </button>
-                  </div>
-                )}
-
-                {/* Live Volume Meter when recording */}
-                {isRecording && (
-                  <div className="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
-                    <div 
-                      className="bg-emerald-500 h-2 transition-all duration-75"
-                      style={{ width: `${Math.max(5, micVolumeLevel)}%` }}
-                    />
-                  </div>
-                )}
-
-                {/* Playback Voice */}
-                {micAudioUrl && !isRecording && (
-                  <button
-                    type="button"
-                    onClick={handlePlayRecordedVoice}
-                    disabled={isPlayingRecorded}
-                    className="w-full py-2 px-3 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 flex items-center justify-center gap-2 transition-all"
-                  >
-                    <Play className="w-3 h-3 fill-current text-indigo-600" />
-                    <span>{isPlayingRecorded ? 'Playing Your Recording...' : 'Play Back My Voice'}</span>
-                  </button>
-                )}
-              </div>
-
-              <label className="flex items-center gap-2.5 mt-3 cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={micTested}
-                  onChange={(e) => setMicTested(e.target.checked)}
-                  className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 w-4 h-4 cursor-pointer"
-                />
-                <span className="text-[11px] font-bold text-slate-700">
-                  My microphone is clear without background noise
-                </span>
-              </label>
-            </div>
-
-          </div>
-
-          {/* Exam Rules & Timing Overview */}
-          <div className="p-5 rounded-2xl bg-indigo-50/50 border border-indigo-100 text-xs text-slate-700 space-y-3">
-            <h4 className="text-xs font-extrabold text-indigo-950 uppercase tracking-wider flex items-center gap-1.5">
-              <Shield className="w-4 h-4 text-indigo-600" />
-              <span>Official Exam Rules & Timing Structure</span>
-            </h4>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-center font-bold">
-              <div className="p-2.5 rounded-xl bg-white border border-indigo-100/80 shadow-2xs">
-                <span className="text-[10px] text-slate-400 uppercase block">Part 1</span>
-                <span className="text-slate-900 text-xs block">Speaking & Writing</span>
-                <span className="text-indigo-600 text-[11px] font-mono">54 – 67 Mins</span>
-              </div>
-              <div className="p-2.5 rounded-xl bg-white border border-indigo-100/80 shadow-2xs">
-                <span className="text-[10px] text-slate-400 uppercase block">Part 2</span>
-                <span className="text-slate-900 text-xs block">Reading Module</span>
-                <span className="text-indigo-600 text-[11px] font-mono">29 – 30 Mins</span>
-              </div>
-              <div className="p-2.5 rounded-xl bg-white border border-indigo-100/80 shadow-2xs">
-                <span className="text-[10px] text-slate-400 uppercase block">Part 3</span>
-                <span className="text-slate-900 text-xs block">Listening Module</span>
-                <span className="text-indigo-600 text-[11px] font-mono">30 – 43 Mins</span>
-              </div>
-            </div>
-
-            <ul className="list-disc list-inside space-y-1 text-slate-600 text-[11px] font-medium pt-1">
-              <li>Once you click <strong>Start Exam</strong>, the official timer starts running automatically.</li>
-              <li>Do not remove your headphones or switch browser tabs during the test.</li>
-              <li>Ensure your room is quiet. AI scoring will grade speech fluency, pronunciation, and content.</li>
-            </ul>
-          </div>
-
-          {/* Acknowledgement Checkbox */}
-          <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
-            <label className="flex items-start gap-2.5 cursor-pointer select-none">
+            <label className={`flex items-center gap-2 text-xs font-semibold ${samplePlayed ? 'text-slate-700 cursor-pointer' : 'text-slate-400 cursor-not-allowed'}`}>
               <input
                 type="checkbox"
-                checked={agreedToRules}
-                onChange={(e) => setAgreedToRules(e.target.checked)}
-                className="mt-0.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 w-4 h-4 cursor-pointer"
+                checked={audioConfirmed}
+                disabled={!samplePlayed}
+                onChange={(e) => setAudioConfirmed(e.target.checked)}
+                className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 disabled:opacity-40"
               />
-              <span className="text-xs font-bold text-slate-900">
-                I confirm my headphones and microphone are working properly, and I am ready to begin the full mock exam under timed conditions.
-              </span>
+              I can hear the test sound clearly
             </label>
           </div>
 
+          <audio
+            ref={sampleAudioRef}
+            src={SAMPLE_AUDIO_URL}
+            preload="none"
+            controls
+            onPlay={() => {
+              setAudioError(null);
+              setIsLoadingSample(false);
+              setIsPlayingSample(true);
+            }}
+            onPause={() => setIsPlayingSample(false)}
+            onEnded={() => {
+              setIsPlayingSample(false);
+              setSamplePlayed(true);
+            }}
+            onError={() => {
+              setIsLoadingSample(false);
+              setIsPlayingSample(false);
+              setSamplePlayed(false);
+              setAudioConfirmed(false);
+              setAudioError('Audio playback failed in this browser. Please check speaker permissions and click Play Sample Audio again.');
+            }}
+            className="w-full h-9"
+          />
+
+          {samplePlayed && !audioConfirmed && (
+            <p className="text-[11px] font-bold text-indigo-600">
+              Sample audio finished playing. Check the confirmation box above if you heard it clearly.
+            </p>
+          )}
+
+          {audioError && (
+            <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 shrink-0" /> {audioError}
+            </div>
+          )}
         </div>
 
-        {/* Footer Actions */}
-        <div className="p-4 sm:p-6 bg-slate-50 border-t border-slate-100 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-2.5 sm:gap-4 shrink-0">
-          <button
-            type="button"
-            onClick={onCancel}
-            className="w-full sm:w-auto px-5 py-2.5 bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 rounded-xl text-xs font-bold transition-colors text-center"
-          >
-            Cancel &amp; Exit
-          </button>
+        {/* Step 2: Microphone Check */}
+        <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${micTested ? 'bg-emerald-100 text-emerald-600' : 'bg-rose-100 text-rose-600'}`}>
+                <Mic className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="text-sm font-black text-slate-900">2. Microphone Recording Check</h3>
+                <p className="text-xs text-slate-500">Record a 4-second clip saying &quot;Testing my microphone for PTE Academic&quot;.</p>
+              </div>
+            </div>
+            {micTested && (
+              <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
+                <CheckCircle2 className="w-3.5 h-3.5" /> Mic Verified
+              </span>
+            )}
+          </div>
 
-          <button
-            type="button"
-            onClick={onProceed}
-            disabled={!isReadyToStart}
-            className={`w-full sm:w-auto justify-center px-6 sm:px-7 py-3 rounded-xl text-xs font-extrabold flex items-center gap-2 transition-all shadow-md ${
-              isReadyToStart
-                ? 'bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer shadow-indigo-500/20'
-                : 'bg-slate-300 text-slate-500 cursor-not-allowed'
-            }`}
-          >
-            <span>Start Official Mock Exam</span>
-            <ArrowRight className="w-4 h-4" />
-          </button>
+          {micError && (
+            <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 shrink-0" /> {micError}
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center gap-3">
+            {!isRecording ? (
+              <button
+                type="button"
+                onClick={handleStartMicTest}
+                className="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center gap-2 transition cursor-pointer"
+              >
+                <Mic className="w-3.5 h-3.5" /> {micTested ? 'Re-test Microphone' : 'Record 4s Sample'}
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={handleStopMicTest}
+                className="px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold flex items-center gap-2 transition animate-pulse cursor-pointer"
+              >
+                <Square className="w-3.5 h-3.5 fill-current text-rose-500" /> Recording... Click to Stop
+              </button>
+            )}
+
+            {isRecording && (
+              <div className="flex-1 min-w-[140px] max-w-[200px] h-3 bg-slate-200 rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-emerald-500 transition-all duration-75"
+                  style={{ width: `${Math.max(8, audioLevel)}%` }}
+                />
+              </div>
+            )}
+
+            {recordingUrl && (
+              <audio src={recordingUrl} controls className="h-9 max-w-[240px]" />
+            )}
+          </div>
         </div>
-      </motion.div>
+
+        {/* Footer Action */}
+        <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-slate-100">
+          <p className="text-xs text-slate-500">
+            {audioConfirmed && micTested
+              ? 'All equipment verified. You are ready to start the timed mock test.'
+              : 'Complete the audio verification above (microphone optional for Writing/Reading-only practice).'}
+          </p>
+          <div className="flex items-center gap-3 w-full sm:w-auto">
+            {onCancel && (
+              <button
+                type="button"
+                onClick={onCancel}
+                className="px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer"
+              >
+                Cancel
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={handleProceed}
+              className="w-full sm:w-auto px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-black shadow-md shadow-indigo-600/20 flex items-center justify-center gap-2 transition cursor-pointer"
+            >
+              Start Mock Exam <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

@@ -15,26 +15,11 @@ export default function FloatingSiriCoach() {
   const pathname = usePathname();
 
   const recognitionRef = useRef<any>(null);
-  const synthRef = useRef<SpeechSynthesis | null>(null);
-  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
+  const coachAudioRef = useRef<HTMLAudioElement | null>(null);
   const [chatHistory, setChatHistory] = useState<any[]>([]);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      synthRef.current = window.speechSynthesis;
-
-      const loadVoices = () => {
-        if (synthRef.current) {
-          const availableVoices = synthRef.current.getVoices();
-          setVoices(availableVoices);
-        }
-      };
-
-      loadVoices();
-      if (synthRef.current.onvoiceschanged !== undefined) {
-        synthRef.current.onvoiceschanged = loadVoices;
-      }
-
       const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
       if (SpeechRecognition) {
         const rec = new SpeechRecognition();
@@ -69,6 +54,13 @@ export default function FloatingSiriCoach() {
     }
   }, [state]);
 
+  const stopCoachAudio = () => {
+    if (coachAudioRef.current) {
+      coachAudioRef.current.pause();
+      coachAudioRef.current = null;
+    }
+  };
+
   const toggleVoice = () => {
     if (!isOpen) {
       setIsOpen(true);
@@ -81,7 +73,7 @@ export default function FloatingSiriCoach() {
       recognitionRef.current?.stop();
       handleSpeechEnd();
     } else if (state === 'speaking') {
-      synthRef.current?.cancel();
+      stopCoachAudio();
       setState('idle');
     }
   };
@@ -92,7 +84,7 @@ export default function FloatingSiriCoach() {
       return;
     }
 
-    synthRef.current?.cancel();
+    stopCoachAudio();
     setTranscript('');
     setAiResponse('');
     setState('listening');
@@ -136,40 +128,25 @@ export default function FloatingSiriCoach() {
     }
   };
 
-  const speakResponse = (text: string) => {
-    if (!synthRef.current) return;
-
-    synthRef.current.cancel();
-    setState('speaking');
-
-    const cleanText = text.replace(/[*_#`~>]/g, '').trim();
-    const utterance = new SpeechSynthesisUtterance(cleanText);
-
-    const femaleVoice = voices.find(v =>
-      v.name.includes('Female') ||
-      v.name.includes('Samantha') ||
-      v.name.includes('Zira') ||
-      v.name.includes('Victoria') ||
-      v.name.includes('Google UK English Female') ||
-      v.name.includes('Google US English')
-    ) || voices[0];
-
-    if (femaleVoice) {
-      utterance.voice = femaleVoice;
+  const speakResponse = async (text: string) => {
+    stopCoachAudio();
+    const cleanText = text.replace(/[*_#`~>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 600);
+    if (!cleanText) {
+      setState('idle');
+      return;
     }
 
-    utterance.rate = 1.0;
-    utterance.pitch = 1.1;
-
-    utterance.onend = () => {
+    setState('speaking');
+    try {
+      const voice = typeof window !== 'undefined' ? (localStorage.getItem('pte_neural_voice') || 'en-US') : 'en-US';
+      const audio = new Audio(`/api/tts?voice=${encodeURIComponent(voice)}&text=${encodeURIComponent(cleanText)}`);
+      coachAudioRef.current = audio;
+      audio.onended = () => setState('idle');
+      audio.onerror = () => setState('idle');
+      await audio.play();
+    } catch {
       setState('idle');
-    };
-
-    utterance.onerror = () => {
-      setState('idle');
-    };
-
-    synthRef.current.speak(utterance);
+    }
   };
 
   return (

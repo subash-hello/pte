@@ -10,7 +10,7 @@ const DEFAULT_FILES = [
     category: 'Academics',
     fileName: 'Master-PTE-AI-User-Guide.pdf',
     size: '1.4 MB',
-    url: '/dashboard?tab=user_guide',
+    url: '/api/files/download?id=file_guide_1',
     uploadedBy: 'Super Admin',
     createdAt: new Date().toISOString(),
   },
@@ -21,11 +21,21 @@ const DEFAULT_FILES = [
     category: 'Templates',
     fileName: 'PTE-90-Band-Templates.pdf',
     size: '980 KB',
-    url: '/dashboard?tab=templates',
+    url: '/api/files/download?id=file_tpl_2',
     uploadedBy: 'Super Admin',
     createdAt: new Date().toISOString(),
   },
 ];
+
+function normalizeFileRecord(f: any) {
+  const fid = f._id || f.id || 'file_guide_1';
+  const rawUrl = String(f.url || '');
+  const isLegacyRoute = !rawUrl || rawUrl.startsWith('/dashboard');
+  return {
+    ...f,
+    url: isLegacyRoute ? `/api/files/download?id=${encodeURIComponent(fid)}` : rawUrl,
+  };
+}
 
 export async function GET(request: NextRequest) {
   const auth = await verifyApprovedAuth(request);
@@ -38,9 +48,10 @@ export async function GET(request: NextRequest) {
 
   try {
     const files = await supabaseStore.getCollection<any>('files');
+    const source = files.length ? files : DEFAULT_FILES;
     return NextResponse.json({
       success: true,
-      files: files.length ? files : DEFAULT_FILES,
+      files: source.map(normalizeFileRecord),
     });
   } catch {
     return NextResponse.json({ success: true, files: DEFAULT_FILES });

@@ -42,29 +42,52 @@ function getBandLabel(score: number): string {
 }
 
 function buildCompleteMockQuestions(seedIndex: number) {
-  const bySection = {
-    speaking: PTEPracticeQuestions.filter((q) => q.section.toLowerCase() === 'speaking'),
-    writing: PTEPracticeQuestions.filter((q) => q.section.toLowerCase() === 'writing'),
-    reading: PTEPracticeQuestions.filter((q) => q.section.toLowerCase() === 'reading'),
-    listening: PTEPracticeQuestions.filter((q) => q.section.toLowerCase() === 'listening'),
-  };
-
-  const pick = (arr: any[], count: number, offset: number) => {
-    if (arr.length === 0) return [];
-    const out: any[] = [];
-    for (let i = 0; i < count; i++) {
-      const item = arr[(offset * 3 + i * 7) % arr.length];
-      if (item) out.push(item);
+  const pickByType = (typeKey: string, fallbackSection?: string, offset = 0) => {
+    const matching = PTEPracticeQuestions.filter(
+      (q) => (q.type || '').toLowerCase() === typeKey.toLowerCase()
+    );
+    if (matching.length > 0) {
+      return matching[(seedIndex * 3 + offset) % matching.length];
     }
-    return out;
+    if (fallbackSection) {
+      const secMatch = PTEPracticeQuestions.filter(
+        (q) => q.section.toLowerCase() === fallbackSection.toLowerCase()
+      );
+      if (secMatch.length > 0) {
+        return secMatch[(seedIndex * 3 + offset) % secMatch.length];
+      }
+    }
+    return null;
   };
 
-  return [
-    ...pick(bySection.speaking, 3, seedIndex),
-    ...pick(bySection.writing, 2, seedIndex),
-    ...pick(bySection.reading, 3, seedIndex),
-    ...pick(bySection.listening, 3, seedIndex),
-  ];
+  // Guaranteed diverse PTE Academic mock test covering all advertised task types
+  const orderedSlots = [
+    // Speaking (4 distinct task types)
+    pickByType('read_aloud', 'speaking', 0),
+    pickByType('repeat_sentence', 'speaking', 1),
+    pickByType('describe_image', 'speaking', 2),
+    pickByType('retell_lecture', 'speaking', 3) || pickByType('answer_short_question', 'speaking', 4),
+    // Writing (2 distinct task types)
+    pickByType('summarize_written_text', 'writing', 0),
+    pickByType('write_essay', 'writing', 1),
+    // Reading (4 distinct task types: FIB R&W, MCQ, Re-order, FIB Reading)
+    pickByType('fib_reading_writing', 'reading', 0),
+    pickByType('mcsa_reading', 'reading', 1) || pickByType('mcma_reading', 'reading', 1),
+    pickByType('reorder_paragraphs', 'reading', 2),
+    pickByType('fib_reading', 'reading', 3),
+    // Listening (3 distinct task types: SST, MCQ, Write from Dictation)
+    pickByType('summarize_spoken_text', 'listening', 0),
+    pickByType('mcsa_listening', 'listening', 1) || pickByType('mcma_listening', 'listening', 1),
+    pickByType('write_from_dictation', 'listening', 2),
+  ].filter(Boolean);
+
+  // Deduplicate by id just in case
+  const seen = new Set<string>();
+  return orderedSlots.filter((q: any) => {
+    if (seen.has(q.id)) return false;
+    seen.add(q.id);
+    return true;
+  });
 }
 
 export default function MockTestPage() {
@@ -79,6 +102,30 @@ export default function MockTestPage() {
   const [isEvaluating, setIsEvaluating] = useState(false);
   const [pastScorecards, setPastScorecards] = useState<any[]>([]);
   const [resumableSession, setResumableSession] = useState<any>(null);
+  const [showExitModal, setShowExitModal] = useState(false);
+  const [showFinishModal, setShowFinishModal] = useState(false);
+
+  const openSavedScorecard = (sc: any) => {
+    const matchedTest =
+      MOCK_TESTS.find((t) => `mock_${t.id}` === sc.mockTestId || t.title === sc.testTitle) || MOCK_TESTS[0];
+    setActiveTest({ ...matchedTest, questions: buildCompleteMockQuestions(matchedTest.id) });
+    setTestResult({
+      mockTestId: sc.mockTestId || `mock_${matchedTest.id}`,
+      testTitle: sc.testTitle || matchedTest.title,
+      overallScore: Number(sc.overallScore) || 0,
+      communicativeSkills: {
+        speaking: Number(sc.communicativeSkills?.speaking ?? sc.speaking) || 0,
+        writing: Number(sc.communicativeSkills?.writing ?? sc.writing) || 0,
+        reading: Number(sc.communicativeSkills?.reading ?? sc.reading) || 0,
+        listening: Number(sc.communicativeSkills?.listening ?? sc.listening) || 0,
+      },
+      enablingSkills: sc.enablingSkills || {},
+      questionResults: Array.isArray(sc.questionResults) ? sc.questionResults : [],
+      answeredCount: Number(sc.answeredCount) || (Array.isArray(sc.questionResults) ? sc.questionResults.filter((q: any) => q.answered).length : 0),
+      totalQuestions: Number(sc.totalQuestions) || (Array.isArray(sc.questionResults) ? sc.questionResults.length : 13),
+      createdAt: sc.createdAt,
+    });
+  };
 
   // Load saved history from Supabase & check autosaved in-progress mock
   useEffect(() => {
@@ -189,6 +236,9 @@ export default function MockTestPage() {
         if (saved.scorecard) {
           setPastScorecards((prev) => [saved.scorecard, ...prev]);
         }
+        if (typeof window !== 'undefined' && saved.updatedXp !== undefined) {
+          window.dispatchEvent(new CustomEvent('pte-user-updated', { detail: { xp: saved.updatedXp } }));
+        }
       }
 
       try {
@@ -269,11 +319,8 @@ export default function MockTestPage() {
               <span>Exam Timer: {formatTime(totalSecondsLeft)}</span>
             </div>
             <button
-              onClick={() => {
-                if (confirm('Exit exam? Your progress is autosaved and can be resumed later.')) {
-                  setActiveTest(null);
-                }
-              }}
+              type="button"
+              onClick={() => setShowExitModal(true)}
               className="px-4 py-2 bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs rounded-xl border border-rose-200 cursor-pointer"
             >
               Exit &amp; Save
@@ -371,32 +418,42 @@ export default function MockTestPage() {
             ))}
           </div>
 
-          {/* Saved Mock Test History */}
+          {/* Saved Mock Test History (Clickable to re-view Scorecard) */}
           {pastScorecards.length > 0 && (
             <div className="bg-white border border-[#e8ecf4] rounded-[24px] p-6 shadow-xs space-y-4">
-              <h2 className="text-base font-black text-slate-900">Your Saved Mock Exam History ({pastScorecards.length})</h2>
+              <div className="flex items-center justify-between">
+                <h2 className="text-base font-black text-slate-900">Your Saved Mock Exam History ({pastScorecards.length})</h2>
+                <span className="text-[11px] font-bold text-slate-400">Click any report to view full breakdown</span>
+              </div>
               <div className="space-y-2.5">
                 {pastScorecards.map((sc: any) => (
-                  <div
+                  <button
+                    type="button"
                     key={sc._id || sc.id}
-                    className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
+                    onClick={() => openSavedScorecard(sc)}
+                    className="w-full text-left p-4 rounded-2xl bg-slate-50 hover:bg-indigo-50/50 border border-slate-200/80 hover:border-indigo-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs transition-all cursor-pointer group"
                   >
                     <div>
-                      <div className="font-extrabold text-slate-900">{sc.testTitle}</div>
+                      <div className="font-extrabold text-slate-900 group-hover:text-indigo-700 transition-colors">
+                        {sc.testTitle}
+                      </div>
                       <div className="text-[11px] text-slate-500 mt-0.5">
                         {sc.createdAt ? new Date(sc.createdAt).toLocaleString() : ''} · S:{sc.speaking || 0} W:
                         {sc.writing || 0} R:{sc.reading || 0} L:{sc.listening || 0}
                       </div>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2.5">
                       <span className="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 font-mono font-black">
                         {sc.overallScore} / 90 GSE
                       </span>
                       <span className="text-[11px] font-bold text-slate-500">
                         {getBandLabel(Number(sc.overallScore) || 0)}
                       </span>
+                      <span className="text-[11px] font-extrabold text-indigo-600 group-hover:translate-x-0.5 transition-transform">
+                        View Report →
+                      </span>
                     </div>
-                  </div>
+                  </button>
                 ))}
               </div>
             </div>
@@ -571,7 +628,8 @@ export default function MockTestPage() {
               </button>
             ) : (
               <button
-                onClick={finishAndSaveMock}
+                type="button"
+                onClick={() => setShowFinishModal(true)}
                 className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <CheckCircle2 className="w-4 h-4" /> Finish &amp; Save Score Report
@@ -581,16 +639,94 @@ export default function MockTestPage() {
         </div>
       )}
 
+      {/* Inline Exit & Save Confirmation Modal (replaces browser confirm()) */}
+      {showExitModal && activeTest && (
+        <div className="fixed inset-0 z-[120] bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white border border-slate-200 rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4">
+            <h3 className="text-lg font-black text-slate-900">Exit &amp; Save Mock Exam?</h3>
+            <p className="text-xs text-slate-600 leading-relaxed">
+              Your current progress ({Object.keys(answeredScores).length} of {activeTest.questions.length} items scored,{' '}
+              {formatTime(totalSecondsLeft)} remaining) is autosaved. You can resume from this exact question later.
+            </p>
+            <div className="flex items-center justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setShowExitModal(false)}
+                className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer"
+              >
+                Keep Practicing
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowExitModal(false);
+                  setResumableSession({
+                    testId: activeTest.id,
+                    currentQuestionIndex,
+                    totalSecondsLeft,
+                    answeredScores,
+                    savedAt: new Date().toISOString(),
+                  });
+                  setActiveTest(null);
+                }}
+                className="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold cursor-pointer"
+              >
+                Save &amp; Exit Exam
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Inline Finish Exam Confirmation Modal */}
+      {showFinishModal && activeTest && (
+        <div className="fixed inset-0 z-[120] bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white border border-slate-200 rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4">
+            <h3 className="text-lg font-black text-slate-900">Submit &amp; Save Official Score Report?</h3>
+            <p className="text-xs text-slate-600 leading-relaxed">
+              You have scored <strong>{Object.keys(answeredScores).length}</strong> of{' '}
+              <strong>{activeTest.questions.length}</strong> items in {activeTest.title}.
+              {Object.keys(answeredScores).length < activeTest.questions.length && (
+                <> Unanswered items will be recorded as 0 GSE in your report.</>
+              )}
+            </p>
+            <div className="flex items-center justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setShowFinishModal(false)}
+                className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer"
+              >
+                Review Answers
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowFinishModal(false);
+                  finishAndSaveMock();
+                }}
+                className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer"
+              >
+                Confirm &amp; Save Report
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {pendingCheckTest && (
-        <MockTestEquipmentCheck
-          testTitle={pendingCheckTest.title}
-          onProceed={() => {
-            const t = pendingCheckTest;
-            setPendingCheckTest(null);
-            startNewTest(t);
-          }}
-          onCancel={() => setPendingCheckTest(null)}
-        />
+        <div className="fixed inset-0 z-[110] bg-slate-900/50 backdrop-blur-xs overflow-y-auto flex items-center justify-center p-4">
+          <div className="w-full max-w-3xl">
+            <MockTestEquipmentCheck
+              testTitle={pendingCheckTest.title}
+              onProceed={() => {
+                const t = pendingCheckTest;
+                setPendingCheckTest(null);
+                startNewTest(t);
+              }}
+              onCancel={() => setPendingCheckTest(null)}
+            />
+          </div>
+        </div>
       )}
     </div>
   );

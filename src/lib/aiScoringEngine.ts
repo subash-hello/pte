@@ -135,32 +135,101 @@ export function scoreWriteEssay(essayText: string, promptTopic: string): Writing
   return { content, form, grammar, vocabulary, spelling, discourse, overall, feedback };
 }
 
+const STOP_WORDS = new Set([
+  'about', 'above', 'after', 'again', 'against', 'their', 'there', 'these', 'those',
+  'through', 'under', 'where', 'which', 'while', 'would', 'could', 'should', 'being',
+  'between', 'other', 'every', 'still', 'since', 'until', 'during', 'within', 'without',
+  'because', 'however', 'therefore', 'although', 'whereas', 'furthermore', 'moreover',
+]);
+
+export function extractKeywordsFromPassage(passage: string, limit = 14): string[] {
+  const tokens = (passage || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .split(/\s+/)
+    .filter((w) => w.length >= 5 && !STOP_WORDS.has(w));
+  const freq = new Map<string, number>();
+  for (const t of tokens) {
+    freq.set(t, (freq.get(t) || 0) + 1);
+  }
+  return Array.from(freq.entries())
+    .sort((a, b) => b[1] - a[1] || b[0].length - a[0].length)
+    .slice(0, limit)
+    .map(([w]) => w);
+}
+
 /**
  * Score Summarize Written Text (Exactly 1 sentence, 5-75 words)
+ * Evaluates Form (0-1), Content (0-2), Grammar (0-2), Vocabulary (0-2) => 7 pts scaled to 10-90 GSE.
  */
-export function scoreSummarizeWrittenText(text: string, passageKeywords: string[]) {
-  const words = text.trim() ? text.trim().split(/\s+/) : [];
+export function scoreSummarizeWrittenText(text: string, passageKeywords: string[], promptPassage = '') {
+  const trimmed = (text || '').trim();
+  const words = trimmed ? trimmed.split(/\s+/).filter(Boolean) : [];
   const wordCount = words.length;
 
-  const sentences = (text.match(/[^.!?]+[.!?]+/g) || []).map(s => s.trim());
-  const sentenceCount = sentences.length;
+  const sentenceEndings = (trimmed.match(/[.!?]+(?:\s|$)/g) || []).length;
+  const isOneSentence = sentenceEndings <= 1 && wordCount >= 5 && wordCount <= 75;
+  const form = isOneSentence ? 1 : 0;
 
-  // Form (0-1): exactly 1 sentence, 5-75 words
-  const isOneSentence = sentenceCount === 1 || (text.endsWith('.') && !text.slice(0, -1).includes('.'));
-  const form = isOneSentence && wordCount >= 5 && wordCount <= 75 ? 1 : 0;
+  const keywords =
+    Array.isArray(passageKeywords) && passageKeywords.length > 0
+      ? passageKeywords
+      : extractKeywordsFromPassage(promptPassage, 14);
 
-  // Content (0-2)
-  const matched = passageKeywords.filter(kw => text.toLowerCase().includes(kw.toLowerCase()));
-  const content = Math.min(2, Math.max(0, Math.round((matched.length / Math.max(1, passageKeywords.length)) * 2)));
+  const lower = trimmed.toLowerCase();
+  const matched = keywords.filter((kw) => {
+    const clean = String(kw || '').toLowerCase().trim();
+    return clean.length >= 3 && lower.includes(clean);
+  });
 
-  const overall = Math.min(90, Math.max(10, Math.round(((form + content) / 3) * 80 + 10)));
+  let content = 0;
+  if (keywords.length > 0) {
+    const ratio = matched.length / Math.min(6, keywords.length);
+    if (ratio >= 0.45 || matched.length >= 3) content = 2;
+    else if (matched.length >= 1) content = 1;
+  } else if (wordCount >= 18) {
+    content = 2;
+  } else if (wordCount >= 10) {
+    content = 1;
+  }
+
+  const startsCap = /^[A-Z]/.test(trimmed);
+  const endsPeriod = /[.!?]$/.test(trimmed);
+  const hasClause = /\b(which|that|while|although|because|and|whereas|however|by|through|as)\b/i.test(trimmed);
+  const grammar =
+    wordCount >= 12 && startsCap && endsPeriod && hasClause
+      ? 2
+      : wordCount >= 6 && (startsCap || endsPeriod)
+      ? 1
+      : 0;
+
+  const uniqueRatio = wordCount > 0 ? new Set(words.map((w) => w.toLowerCase())).size / wordCount : 0;
+  const longWords = words.filter((w) => w.replace(/[^a-z]/gi, '').length >= 7).length;
+  const vocabulary =
+    wordCount >= 18 && uniqueRatio >= 0.65 && longWords >= 3
+      ? 2
+      : wordCount >= 10 && uniqueRatio >= 0.5
+      ? 1
+      : 0;
+
+  const overall =
+    wordCount < 5
+      ? 10
+      : Math.min(90, Math.max(10, Math.round(((form + content + grammar + vocabulary) / 7) * 80 + 10)));
 
   return {
     form,
     content,
+    grammar,
+    vocabulary,
     overall,
-    feedback: form === 1 
-      ? ["Valid single-sentence summary within word limits."] 
-      : ["Summary must be exactly ONE sentence between 5 and 75 words ending with a period."]
+    feedback: [
+      form === 1
+        ? `Form (1/1): Valid single-sentence summary (${wordCount} words, within 5–75 word PTE limit).`
+        : `Form (0/1): Summary must be exactly ONE sentence between 5 and 75 words ending with a period (currently ${wordCount} words).`,
+      `Content (${content}/2): Matched ${matched.length} core concepts from the source passage.`,
+      `Grammar (${grammar}/2): ${grammar === 2 ? 'Strong single-sentence clause structure and punctuation.' : 'Ensure capitalization, clear linking clauses, and a single terminal period.'}`,
+      `Vocabulary (${vocabulary}/2): ${vocabulary === 2 ? 'Strong academic lexical variety.' : 'Include more precise academic terminology from the passage.'}`,
+    ],
   };
 }

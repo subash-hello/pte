@@ -89,11 +89,24 @@ function DashboardContent() {
         if (savedSession) {
           setUserSession(savedSession as unknown as UserSession);
         }
-        const savedCompleted = localStorage.getItem("pte_completed_items");
-        if (savedCompleted) {
-          setCompletedItems(JSON.parse(savedCompleted));
-        }
       } catch (e) {}
+
+      // Hydrate completed items strictly from the logged-in student's real Supabase history (never shared localStorage)
+      authFetch("/api/practice/history")
+        .then((r) => (r.ok ? r.json() : { responses: [] }))
+        .then((d) => {
+          const map: Record<string, { score: number }> = {};
+          if (Array.isArray(d.responses)) {
+            for (const resp of d.responses) {
+              if (resp.questionId) {
+                map[resp.questionId] = { score: Number(resp.overallScore) || 0 };
+              }
+            }
+          }
+          setCompletedItems(map);
+        })
+        .catch(() => {});
+
       authFetch("/api/files")
         .then((r) => r.json())
         .then((d) => {
@@ -104,13 +117,7 @@ function DashboardContent() {
   }, []);
 
   const markItemCompleted = (id: string, score: number) => {
-    const updated = { ...completedItems, [id]: { score } };
-    setCompletedItems(updated);
-    if (typeof window !== "undefined") {
-      try {
-        localStorage.setItem("pte_completed_items", JSON.stringify(updated));
-      } catch (e) {}
-    }
+    setCompletedItems((prev) => ({ ...prev, [id]: { score } }));
   };
 
   const currentActiveSection =
@@ -415,22 +422,14 @@ function DashboardContent() {
                       {file.category || "Academics"} · {file.size || "1 MB"}
                     </p>
                   </div>
-                  {file.fileData ? (
-                    <a
-                      href={file.fileData}
-                      download={file.fileName || `${file.title}.pdf`}
-                      className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold text-center shrink-0"
-                    >
-                      Download PDF
-                    </a>
-                  ) : (
-                    <Link
-                      href={file.url || "/dashboard?tab=templates"}
-                      className="px-4 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-extrabold text-center shrink-0"
-                    >
-                      Open Resource →
-                    </Link>
-                  )}
+                  <a
+                    href={`/api/files/download?id=${encodeURIComponent(file._id || file.id)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold text-center shrink-0"
+                  >
+                    Open / Download PDF →
+                  </a>
                 </div>
               ))
             )}

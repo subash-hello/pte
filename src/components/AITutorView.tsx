@@ -209,14 +209,24 @@ Ask me anything about your **${target}+ GSE** preparation:
     rec.start();
   };
 
-  const speakMessage = (text: string) => {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
-    const clean = text.replace(/[#*_`>]/g, "");
-    const utter = new SpeechSynthesisUtterance(clean);
-    utter.lang = "en-US";
-    utter.rate = 0.98;
-    window.speechSynthesis.speak(utter);
+  const tutorAudioRef = useRef<HTMLAudioElement | null>(null);
+
+  const speakMessage = async (text: string) => {
+    if (typeof window === "undefined") return;
+    if (tutorAudioRef.current) {
+      tutorAudioRef.current.pause();
+      tutorAudioRef.current = null;
+    }
+    const clean = text.replace(/[#*_`>~]/g, "").replace(/\s+/g, " ").trim().slice(0, 900);
+    if (!clean) return;
+    try {
+      const voice = localStorage.getItem("pte_neural_voice") || "en-US";
+      const audio = new Audio(`/api/tts?voice=${encodeURIComponent(voice)}&text=${encodeURIComponent(clean)}`);
+      tutorAudioRef.current = audio;
+      await audio.play();
+    } catch {
+      setErrorMsg("Unable to play AI coach voice right now. Please check speaker permissions.");
+    }
   };
 
   const handleCopy = (text: string, id: string) => {
