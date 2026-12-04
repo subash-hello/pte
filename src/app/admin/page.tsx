@@ -135,6 +135,7 @@ function AdminCommandCenterInner() {
   // Content Modal (Add & Edit)
   const [isContentModalOpen, setIsContentModalOpen] = useState(false);
   const [editingContentId, setEditingContentId] = useState<string | null>(null);
+  const [contentSaveError, setContentSaveError] = useState('');
   const [newQuestionForm, setNewQuestionForm] = useState({
     section: 'speaking',
     type: 'Read Aloud',
@@ -226,7 +227,8 @@ function AdminCommandCenterInner() {
       }
       if (contentRes.ok) {
         const d = await contentRes.json();
-        if (d.items) setContentItems(d.items);
+        if (Array.isArray(d.items)) setContentItems(d.items);
+        else if (Array.isArray(d.questions)) setContentItems(d.questions);
       }
       if (aiRes.ok) {
         const d = await aiRes.json();
@@ -525,6 +527,7 @@ function AdminCommandCenterInner() {
   // Content Create / Edit / Delete
   const handleSaveContentItem = async (e: React.FormEvent) => {
     e.preventDefault();
+    setContentSaveError('');
     try {
       const url = editingContentId ? `/api/admin/content/${editingContentId}` : '/api/admin/content';
       const method = editingContentId ? 'PUT' : 'POST';
@@ -532,21 +535,26 @@ function AdminCommandCenterInner() {
         method,
         body: JSON.stringify(newQuestionForm),
       });
-      if (res.ok) {
-        setIsContentModalOpen(false);
-        setEditingContentId(null);
-        setNewQuestionForm({
-          section: 'speaking',
-          type: 'Read Aloud',
-          code: `RA-${Math.floor(200 + Math.random() * 700)}`,
-          title: '',
-          difficulty: 'Medium',
-          promptText: '',
-        });
-        showToast(editingContentId ? 'Question updated in Supabase!' : 'Question added to Supabase Content Pool!');
-        fetchAllAdminData();
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        setContentSaveError(data.message || 'Failed to save question item. Please check all required fields.');
+        return;
       }
-    } catch {}
+      setIsContentModalOpen(false);
+      setEditingContentId(null);
+      setNewQuestionForm({
+        section: 'speaking',
+        type: 'Read Aloud',
+        code: `RA-${Math.floor(200 + Math.random() * 700)}`,
+        title: '',
+        difficulty: 'Medium',
+        promptText: '',
+      });
+      showToast(editingContentId ? 'Question updated in Supabase!' : 'Question added to Supabase Content Pool!');
+      fetchAllAdminData();
+    } catch (err: any) {
+      setContentSaveError(err.message || 'Network error while saving question item.');
+    }
   };
 
   const handleDeleteContentItem = async (id: string) => {
@@ -2048,6 +2056,40 @@ function AdminCommandCenterInner() {
               </div>
             )}
           </div>
+
+          {/* Real-Time Activity Log */}
+          <div className="bg-white border border-[#e8ecf4] rounded-[24px] p-5 sm:p-6 shadow-2xs space-y-4">
+            <h4 className="text-xs font-black text-slate-900">
+              Real-Time Activity Log ({resultsList.length})
+            </h4>
+            {resultsList.length === 0 ? (
+              <p className="text-xs text-slate-400 font-medium py-4 text-center">
+                No recent practice or mock exam activity logged yet.
+              </p>
+            ) : (
+              <div className="space-y-2.5">
+                {resultsList.slice(0, 15).map((entry) => (
+                  <div
+                    key={entry.id}
+                    className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
+                  >
+                    <div>
+                      <span className="font-extrabold text-slate-900">{entry.studentName}</span>{' '}
+                      <span className="text-slate-500">completed</span>{' '}
+                      <span className="font-bold text-indigo-700">{entry.practiced}</span>{' '}
+                      <span className="text-slate-400">({entry.module})</span>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <span className="font-mono font-black text-emerald-600">{entry.score}/90 GSE</span>
+                      <span className="text-[11px] text-slate-400">
+                        {new Date(entry.date).toLocaleString()}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       )}
 
@@ -2061,7 +2103,7 @@ function AdminCommandCenterInner() {
               <div className="flex items-center gap-2.5">
                 <h3 className="text-lg font-black text-slate-900">PTE Question Pool</h3>
                 <span className="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-extrabold">
-                  {contentItems.length} Custom + 1,000+ Core Items
+                  {contentItems.length} Supabase Items
                 </span>
               </div>
               <p className="text-xs text-slate-500 font-medium mt-0.5">
@@ -3330,6 +3372,28 @@ function AdminCommandCenterInner() {
               </p>
             </div>
 
+            {Array.isArray(viewingResultFeedback.questionResults) && viewingResultFeedback.questionResults.length > 0 && (
+              <div className="space-y-2">
+                <div className="text-[10px] font-black uppercase text-slate-400">Per-Question Breakdown</div>
+                {viewingResultFeedback.questionResults.map((qr: any, idx: number) => (
+                  <div
+                    key={qr.questionId || idx}
+                    className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2 text-xs"
+                  >
+                    <div className="min-w-0">
+                      <div className="font-bold text-slate-900 truncate">
+                        Q{idx + 1}: {qr.title || qr.type}
+                      </div>
+                      <div className="text-[10px] text-slate-500 capitalize">{qr.section}</div>
+                    </div>
+                    <span className="font-mono font-black text-emerald-700 shrink-0">
+                      {qr.answered ? `${qr.score}/90` : 'Unanswered'}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+
             <div className="flex justify-end">
               <button
                 onClick={() => setViewingResultFeedback(null)}
@@ -3452,6 +3516,11 @@ function AdminCommandCenterInner() {
               </button>
             </div>
             <form onSubmit={handleSaveContentItem} className="space-y-3 text-xs font-bold">
+              {contentSaveError && (
+                <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
+                  {contentSaveError}
+                </div>
+              )}
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-slate-700 mb-1">Module Section</label>

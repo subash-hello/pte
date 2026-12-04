@@ -58,6 +58,7 @@ export async function GET(request: NextRequest) {
         userAnswerText: '',
         explanation: s.summary || 'Full AI-evaluated PTE Academic mock scorecard.',
         feedbackDetails: s.feedback || [],
+        questionResults: Array.isArray(s.questionResults) ? s.questionResults : [],
         enablingSkills: {
           speaking: s.speaking,
           writing: s.writing,

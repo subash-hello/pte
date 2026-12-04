@@ -181,7 +181,16 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   };
 
   if (!mounted || !isAuthorized) {
-    return null;
+    return (
+      <div className="min-h-dvh bg-[#f4f5fa] flex items-center justify-center p-6 text-center">
+        <div className="bg-white border border-slate-200 rounded-2xl px-6 py-5 shadow-xs space-y-1.5">
+          <div className="text-xs font-black text-slate-900">Verifying Administrative Access...</div>
+          <div className="text-[11px] font-medium text-slate-500">
+            Redirecting if this account does not hold admin permissions.
+          </div>
+        </div>
+      </div>
+    );
   }
 
   const isBranchAdmin = userSession?.role === 'branch_admin';

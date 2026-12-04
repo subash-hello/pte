@@ -154,6 +154,12 @@ export default function AudioRecorder({
     } catch (err) {
       console.error("Microphone access error:", err);
       setIsMicGranted(false);
+      setPhase("idle");
+      setAudioBlob(null);
+      setAudioUrl(null);
+      if (onRecordingComplete) {
+        onRecordingComplete(null, "");
+      }
     }
   };
 
@@ -192,10 +198,10 @@ export default function AudioRecorder({
             }`}
           />
           <span className="text-xs font-bold uppercase tracking-wider text-slate-800">
-            {phase === "idle" && "Ready to Start"}
-            {phase === "prep" && `Preparation Time: ${prepLeft}s`}
-            {phase === "recording" && `Recording... ${recordingLeft}s left`}
-            {phase === "completed" && "Response Recorded"}
+            {phase === "idle" && `Ready — Prepare: ${prepTimeSeconds}s · Record: ${maxRecordingTimeSeconds}s`}
+            {phase === "prep" && `Prepare: ${prepLeft}s remaining`}
+            {phase === "recording" && `Recording: ${recordingLeft}s remaining`}
+            {phase === "completed" && "Audio Recording Captured"}
           </span>
         </div>
 

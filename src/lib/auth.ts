@@ -104,6 +104,29 @@ export async function verifyAuth(request: NextRequest): Promise<any | null> {
 }
 
 /**
+ * Verify auth AND require approval status for student accounts.
+ * Admins (super_admin, branch_admin) are always permitted; students must have status === 'approved'.
+ */
+export async function verifyApprovedAuth(
+  request: NextRequest
+): Promise<{ user?: any; errorStatus?: 401 | 403; errorMessage?: string }> {
+  const user = await verifyAuth(request);
+  if (!user) {
+    return { errorStatus: 401, errorMessage: 'Unauthorized. Please sign in.' };
+  }
+  if (user.role === 'student' && user.status !== 'approved') {
+    return {
+      errorStatus: 403,
+      errorMessage:
+        user.status === 'declined'
+          ? 'Your account authorization was declined. Please contact administration.'
+          : 'Your account is pending administrator approval. Access is restricted until approved.',
+    };
+  }
+  return { user };
+}
+
+/**
  * Verify auth and require admin or branch_admin role
  */
 export async function verifyAdminAuth(request: NextRequest): Promise<any | null> {
@@ -142,17 +165,17 @@ export function sanitizeUser(user: any) {
     subscription: user.subscription || 'premium',
     accessDurationDays: user.accessDurationDays || 365,
     approvedAt: user.approvedAt || null,
-    xp: user.xp || 0,
-    streak: user.streak || 0,
-    level: user.level || 1,
+    xp: Number(user.xp) || 0,
+    streak: Number(user.streak) || 0,
+    level: Number(user.level) || 1,
     progress: user.progress || {
-      completedCount: Math.round((user.xp || 0) / 25),
-      xp: user.xp || 0,
-      streak: user.streak || 0,
-      speaking: 78,
-      writing: 76,
-      reading: 79,
-      listening: 80,
+      completedCount: 0,
+      xp: Number(user.xp) || 0,
+      streak: Number(user.streak) || 0,
+      speaking: 0,
+      writing: 0,
+      reading: 0,
+      listening: 0,
     },
     lastLoginAt: user.lastLoginAt || user.lastActive || null,
     createdAt: user.createdAt || new Date().toISOString(),

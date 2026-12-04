@@ -368,8 +368,65 @@ export default function NotebookView() {
                   className="w-full flex-1 bg-slate-50 border border-slate-200 rounded-2xl p-4 text-xs text-slate-900 leading-relaxed font-mono resize-none focus:outline-none focus:border-indigo-500"
                 />
               ) : (
-                <div className="p-6 bg-slate-50 border border-slate-200 rounded-2xl text-xs text-slate-800 leading-relaxed font-sans whitespace-pre-line shadow-xs">
-                  {selectedNote.content}
+                <div className="p-6 bg-slate-50 border border-slate-200 rounded-2xl text-xs text-slate-800 leading-relaxed font-sans space-y-2.5 shadow-xs">
+                  {selectedNote.content.split("\n").map((line, i) => {
+                    const trimmed = line.trim();
+                    if (!trimmed) return <div key={i} className="h-1" />;
+
+                    const renderInline = (text: string) =>
+                      text.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g).map((part, idx) => {
+                        if (part.startsWith("**") && part.endsWith("**")) {
+                          return (
+                            <strong key={idx} className="font-extrabold text-slate-950">
+                              {part.slice(2, -2)}
+                            </strong>
+                          );
+                        }
+                        if (part.startsWith("*") && part.endsWith("*")) {
+                          return (
+                            <em key={idx} className="italic text-slate-700">
+                              {part.slice(1, -1)}
+                            </em>
+                          );
+                        }
+                        return <React.Fragment key={idx}>{part}</React.Fragment>;
+                      });
+
+                    if (trimmed.startsWith("### ")) {
+                      return (
+                        <h3 key={i} className="text-sm font-black text-indigo-900 pt-1">
+                          {renderInline(trimmed.slice(4))}
+                        </h3>
+                      );
+                    }
+                    if (trimmed.startsWith("## ")) {
+                      return (
+                        <h2 key={i} className="text-base font-black text-slate-950 pt-1">
+                          {renderInline(trimmed.slice(3))}
+                        </h2>
+                      );
+                    }
+                    if (trimmed.startsWith("- ") || trimmed.startsWith("• ")) {
+                      return (
+                        <div key={i} className="flex items-start gap-2 pl-2">
+                          <span className="text-indigo-600 font-black">•</span>
+                          <span>{renderInline(trimmed.slice(2))}</span>
+                        </div>
+                      );
+                    }
+                    if (/^\d+\.\s/.test(trimmed)) {
+                      const match = trimmed.match(/^(\d+\.)\s(.*)$/);
+                      if (match) {
+                        return (
+                          <div key={i} className="flex items-start gap-2 pl-1">
+                            <span className="font-extrabold text-indigo-600 shrink-0">{match[1]}</span>
+                            <span>{renderInline(match[2])}</span>
+                          </div>
+                        );
+                      }
+                    }
+                    return <p key={i}>{renderInline(trimmed)}</p>;
+                  })}
                 </div>
               )}
             </div>

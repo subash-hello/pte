@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { verifyAuth, verifyAdminAuth } from '@/lib/auth';
+import { verifyApprovedAuth, verifyAdminAuth } from '@/lib/auth';
 import { supabaseStore } from '@/server/db/supabaseStore';
 
 const DEFAULT_FILES = [
@@ -28,9 +28,12 @@ const DEFAULT_FILES = [
 ];
 
 export async function GET(request: NextRequest) {
-  const user = await verifyAuth(request);
-  if (!user) {
-    return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 });
+  const auth = await verifyApprovedAuth(request);
+  if (!auth.user) {
+    return NextResponse.json(
+      { success: false, message: auth.errorMessage || 'Unauthorized' },
+      { status: auth.errorStatus || 401 }
+    );
   }
 
   try {

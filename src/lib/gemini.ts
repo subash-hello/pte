@@ -121,7 +121,7 @@ export async function generateTutorResponse(
     return getFallbackTutorResponse(userMessage);
   }
 
-  const systemKnowledge = `Master Coach AI of PTE Academic Platform. User: Subash Bhandari (Target GSE 79+). Software features: 1,000+ Questions (Speaking, Writing, Reading, Listening), 30 Full Mock Exams, 90-Band Templates, AWL Vocabulary.
+  const systemKnowledge = `Master Coach AI of Master PTE AI Platform. Software features: Speaking, Writing, Reading, and Listening practice banks, timed Full Mock Exams, 90-Band Templates, and AWL Vocabulary.
 Give concise, helpful, structured markdown guidance.`;
 
   try {
@@ -248,19 +248,19 @@ function getFallbackTutorResponse(query: string): string {
   const q = query.toLowerCase();
 
   if (q.includes("software") || q.includes("platform") || q.includes("feature") || q.includes("how this works")) {
-    return `### 🚀 PTE Academic Master Software Guide
+    return `### 🚀 Master PTE AI Platform Guide
 
-Welcome Subash! Here is the complete breakdown of your prep platform:
+Here is the complete breakdown of your preparation platform:
 
-1. **1,000+ Practice Question Databank**:
-   - **Speaking (250 items)**: Read Aloud, Repeat Sentence, Describe Image, Re-tell Lecture, Answer Short Question.
-   - **Writing (100 items)**: Summarize Written Text, Write Essay.
-   - **Reading (250 items)**: FIB R&W, MCMA, Re-order Paragraphs, FIB Reading, MCSA.
-   - **Listening (400 items)**: Summarize Spoken Text, MCMA, FIB Listening, HCS, MCSA, SMW, HIW, Write from Dictation.
+1. **Practice Question Databank**:
+   - **Speaking**: Read Aloud, Repeat Sentence, Describe Image, Re-tell Lecture, Answer Short Question.
+   - **Writing**: Summarize Written Text, Write Essay.
+   - **Reading**: FIB R&W, MCMA, Re-order Paragraphs, FIB Reading, MCSA.
+   - **Listening**: Summarize Spoken Text, MCMA, FIB Listening, HCS, MCSA, SMW, HIW, Write from Dictation.
 
-2. **30 Full 2-Hour Mock Exams**: Launch Mock Tests 1-30 anytime with instant GSE scorecards.
-3. **AI Scoring Engine & Database**: Scores via Gemini 2.5 Flash and saves to MongoDB.
-4. **90-Band Templates & AWL Vocabulary**: Access Describe Image, Essay, RL formulas under **Templates**.`;
+2. **Timed Full Mock Exams**: Launch timed mock exams with autosave, microphone checks, and official GSE scorecards.
+3. **Server-Side AI Scoring**: Evaluates objective items against answer keys and Speaking/Writing with Gemini + Pearson GSE rubrics.
+4. **90-Band Templates & AWL Vocabulary**: Access Describe Image, Essay, and RL formulas under **Templates**.`;
   }
 
   if (q.includes("describe image") || q.includes("template")) {
@@ -288,5 +288,5 @@ Welcome Subash! Here is the complete breakdown of your prep platform:
 
   return `### 🤖 PTE Master Coach Advice
 
-Hello Subash! I can help you with all 20 PTE item types, 30 Mock Exams, 90-band Describe Image & Essay templates, and scoring strategies!`;
+I can help you with all 20 PTE Academic item types, timed Mock Exams, Describe Image & Essay templates, and GSE scoring strategies!`;
 }

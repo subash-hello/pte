@@ -1,11 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { extractUserFromRequest } from '@/lib/auth';
+import { verifyApprovedAuth } from '@/lib/auth';
 import { supabaseStore } from '@/server/db/supabaseStore';
 import { supabaseAuthAdapter } from '@/server/services/supabaseAuthAdapter';
 
 export async function POST(request: NextRequest) {
   try {
-    const authUser = await extractUserFromRequest(request);
+    const auth = await verifyApprovedAuth(request);
+    if (!auth.user) {
+      return NextResponse.json(
+        { success: false, message: auth.errorMessage || 'Unauthorized' },
+        { status: auth.errorStatus || 401 }
+      );
+    }
+    const authUser = auth.user;
     const body = await request.json();
 
     const {
@@ -34,7 +41,8 @@ export async function POST(request: NextRequest) {
       _id: `pr_${Date.now()}`,
       userId,
       userEmail,
-      branch: authUser?.branch || 'Kathmandu Central Campus',
+      studentName: authUser.name || authUser.email?.split('@')[0] || 'Student',
+      branch: authUser?.branch || 'Direct Enrollment',
       questionId,
       questionType,
       section: section.toLowerCase(),

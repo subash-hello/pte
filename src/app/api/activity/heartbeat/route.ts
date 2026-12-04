@@ -1,15 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { extractUserFromRequest } from '@/lib/auth';
+import { verifyApprovedAuth } from '@/lib/auth';
 import { sessionTracker } from '@/lib/activityStore';
 
 export async function POST(request: NextRequest) {
   try {
-    const authUser = await extractUserFromRequest(request);
+    const auth = await verifyApprovedAuth(request);
     const body = await request.json();
 
-    if (!authUser) {
-      return NextResponse.json({ success: false, message: 'Unauthenticated' }, { status: 401 });
+    if (!auth.user) {
+      return NextResponse.json(
+        { success: false, message: auth.errorMessage || 'Unauthenticated' },
+        { status: auth.errorStatus || 401 }
+      );
     }
+    const authUser = auth.user;
 
     const ip = request.headers.get('x-forwarded-for') || '103.10.28.45';
     const userAgent = request.headers.get('user-agent') || 'Browser Client';

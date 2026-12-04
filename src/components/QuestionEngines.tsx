@@ -25,7 +25,9 @@ export default function QuestionEngine({
   const [reorderList, setReorderList] = useState<any[]>([]);
   const [highlightedWords, setHighlightedWords] = useState<string[]>([]);
   const [recordedTranscript, setRecordedTranscript] = useState("");
+  const [recordedAudioBlob, setRecordedAudioBlob] = useState<Blob | null>(null);
   const [submittedScore, setSubmittedScore] = useState<any>(null);
+  const [scoringError, setScoringError] = useState<string | null>(null);
   const [showTemplate, setShowTemplate] = useState(false);
   const [showExplanation, setShowExplanation] = useState(false);
   const [isScoring, setIsScoring] = useState(false);
@@ -37,7 +39,9 @@ export default function QuestionEngine({
     setFibAnswers({});
     setHighlightedWords([]);
     setRecordedTranscript("");
+    setRecordedAudioBlob(null);
     setSubmittedScore(null);
+    setScoringError(null);
     setShowTemplate(false);
     setShowExplanation(false);
 
@@ -76,99 +80,102 @@ export default function QuestionEngine({
     setSelectedOptions([id]);
   };
 
-  // Calculate score logic by calling /api/score (Gemini AI + MongoDB)
+  const isSpeakingItem = [
+    "read_aloud",
+    "repeat_sentence",
+    "describe_image",
+    "retell_lecture",
+  ].includes(question.type);
+
+  const hasValidSubmission = isSpeakingItem
+    ? Boolean(recordedAudioBlob)
+    : question.type === "highlight_incorrect_words"
+    ? highlightedWords.length > 0
+    : question.type === "reorder_paragraphs"
+    ? reorderList.length > 0
+    : question.type.includes("fib")
+    ? Object.values(fibAnswers).some((v) => String(v || "").trim().length > 0)
+    : question.type.includes("mc") ||
+      question.type === "highlight_correct_summary" ||
+      question.type === "select_missing_word"
+    ? selectedOptions.length > 0
+    : userText.trim().length > 0;
+
+  // Real server-side scoring via /api/score (no fake fallback scores!)
   const evaluateAnswer = async () => {
+    setScoringError(null);
+
+    if (isSpeakingItem && !recordedAudioBlob) {
+      setScoringError("Please record your spoken response with your microphone before submitting.");
+      return;
+    }
+
+    if (!hasValidSubmission) {
+      setScoringError("Please enter or select your answer before scoring.");
+      return;
+    }
+
     setIsScoring(true);
-    const activeAnswer =
-      recordedTranscript.trim() !== ""
-        ? recordedTranscript
-        : userText.trim() !== ""
-        ? userText
-        : Object.keys(fibAnswers).length > 0
-        ? fibAnswers
-        : selectedOptions.length > 0
-        ? selectedOptions
-        : reorderList;
+    const activeAnswer = isSpeakingItem
+      ? recordedTranscript
+      : question.type === "highlight_incorrect_words"
+      ? highlightedWords
+      : question.type === "reorder_paragraphs"
+      ? reorderList
+      : question.type.includes("fib")
+      ? fibAnswers
+      : selectedOptions.length > 0
+      ? selectedOptions
+      : userText;
 
     try {
-      const res = await fetch("/api/score", {
+      const res = await authFetch("/api/score", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           questionId: question.id,
           questionType: question.type,
-          section: question.section || "General",
+          section: question.section || "general",
           instruction: question.instruction,
-          promptPassage: question.passage || question.promptPassage || question.passageOrTranscript || question.audioScript || question.lectureScript || "",
+          promptPassage:
+            question.passage ||
+            question.promptPassage ||
+            question.passageOrTranscript ||
+            question.audioScript ||
+            question.lectureScript ||
+            "",
           userAnswer: activeAnswer,
-          answerKey: question.answerKey || question.correctMapping || question.correctSequenceIds || question.correctOrder || question.correctAnswer,
+          hasAudioRecording: Boolean(recordedAudioBlob),
+          options: question.options,
+          blanks: question.blanks,
+          answerKey:
+            question.answerKey ||
+            question.correctMapping ||
+            question.correctSequenceIds ||
+            question.correctOrder ||
+            question.correctAnswer ||
+            question.incorrectWords,
         }),
       });
 
       const data = await res.json();
-      if (data.success && (data.evaluation || data.score)) {
-        const payload = data.evaluation || data.score;
-        const evalScore = {
-          overall: payload.overallScore || payload.overall || 78,
-          details: payload.feedbackDetails || payload.feedback || ["Response evaluated successfully."],
-          explanation: payload.explanation || question.explanation || "Evaluated by AI Engine.",
-          aiEvaluated: payload.aiEvaluated !== undefined ? payload.aiEvaluated : true,
-        };
-        setSubmittedScore(evalScore);
-        setShowExplanation(true);
-        if (onAnswerSubmit) onAnswerSubmit(activeAnswer, evalScore);
-
-        // Record submission in backend to award XP & streak
-        authFetch('/api/practice/submit', {
-          method: 'POST',
-          body: JSON.stringify({
-            questionId: question.id,
-            questionType: question.type,
-            section: question.section || 'speaking',
-            userAnswerText: typeof activeAnswer === 'string' ? activeAnswer : JSON.stringify(activeAnswer),
-            audioTranscript: recordedTranscript,
-            overallScore: evalScore.overall,
-            feedbackDetails: evalScore.details,
-            explanation: evalScore.explanation,
-            aiEvaluated: evalScore.aiEvaluated,
-          }),
-        }).catch(() => {});
-      } else {
-        // Fallback score
-        const fallbackScore = {
-          overall: 79,
-          details: ["Answer recorded and evaluated."],
-          explanation: question.explanation || "Standard PTE rubric score.",
-          aiEvaluated: false,
-        };
-        setSubmittedScore(fallbackScore);
-        setShowExplanation(true);
-        if (onAnswerSubmit) onAnswerSubmit(activeAnswer, fallbackScore);
-
-        authFetch('/api/practice/submit', {
-          method: 'POST',
-          body: JSON.stringify({
-            questionId: question.id,
-            questionType: question.type,
-            section: question.section || 'speaking',
-            userAnswerText: typeof activeAnswer === 'string' ? activeAnswer : JSON.stringify(activeAnswer),
-            overallScore: 79,
-            feedbackDetails: fallbackScore.details,
-            aiEvaluated: false,
-          }),
-        }).catch(() => {});
+      if (!res.ok || !data.success || !(data.evaluation || data.score)) {
+        setScoringError(data.error || data.message || "Unable to score this submission. Please check your response and try again.");
+        return;
       }
-    } catch (err) {
-      console.error("Scoring error:", err);
-      const localScore = {
-        overall: 77,
-        details: ["Evaluated offline."],
-        explanation: question.explanation || "Answer evaluated.",
-        aiEvaluated: false,
+
+      const payload = data.evaluation || data.score;
+      const evalScore = {
+        overall: payload.overallScore ?? payload.overall,
+        enablingSkills: payload.enablingSkills || {},
+        details: payload.feedbackDetails || payload.feedback || ["Response evaluated."],
+        explanation: payload.explanation || question.explanation || "Evaluated against Pearson PTE rubrics.",
+        aiEvaluated: Boolean(payload.aiEvaluated),
       };
-      setSubmittedScore(localScore);
+      setSubmittedScore(evalScore);
       setShowExplanation(true);
-      if (onAnswerSubmit) onAnswerSubmit(activeAnswer, localScore);
+      if (onAnswerSubmit) onAnswerSubmit(activeAnswer, evalScore);
+    } catch (err: any) {
+      setScoringError(err.message || "Network error while contacting the scoring service. No score was generated.");
     } finally {
       setIsScoring(false);
     }
@@ -378,7 +385,10 @@ export default function QuestionEngine({
           <AudioRecorder
             prepTimeSeconds={question.prepTime || 35}
             maxRecordingTimeSeconds={question.recordingTime || 40}
-            onRecordingComplete={(_, transcript) => setRecordedTranscript(transcript)}
+            onRecordingComplete={(blob, transcript) => {
+              setRecordedAudioBlob(blob);
+              setRecordedTranscript(transcript);
+            }}
           />
         </div>
       )}
@@ -390,7 +400,10 @@ export default function QuestionEngine({
           <AudioRecorder
             prepTimeSeconds={5}
             maxRecordingTimeSeconds={15}
-            onRecordingComplete={(_, transcript) => setRecordedTranscript(transcript)}
+            onRecordingComplete={(blob, transcript) => {
+              setRecordedAudioBlob(blob);
+              setRecordedTranscript(transcript);
+            }}
           />
         </div>
       )}
@@ -419,7 +432,10 @@ export default function QuestionEngine({
           <AudioRecorder
             prepTimeSeconds={question.prepTime || 25}
             maxRecordingTimeSeconds={question.recordingTime || 40}
-            onRecordingComplete={(_, transcript) => setRecordedTranscript(transcript)}
+            onRecordingComplete={(blob, transcript) => {
+              setRecordedAudioBlob(blob);
+              setRecordedTranscript(transcript);
+            }}
           />
         </div>
       )}
@@ -431,7 +447,10 @@ export default function QuestionEngine({
           <AudioRecorder
             prepTimeSeconds={10}
             maxRecordingTimeSeconds={40}
-            onRecordingComplete={(_, transcript) => setRecordedTranscript(transcript)}
+            onRecordingComplete={(blob, transcript) => {
+              setRecordedAudioBlob(blob);
+              setRecordedTranscript(transcript);
+            }}
           />
         </div>
       )}
@@ -824,12 +843,18 @@ export default function QuestionEngine({
         </div>
       )}
 
+      {scoringError && (
+        <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">
+          {scoringError}
+        </div>
+      )}
+
       {/* Submit / Score Action Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-5 border-t border-slate-100">
         <button
           onClick={evaluateAnswer}
-          disabled={isScoring}
-          className="w-full sm:w-auto justify-center px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-black shadow-md shadow-indigo-500/20 transition-all active:scale-95 flex items-center gap-2 cursor-pointer"
+          disabled={isScoring || !hasValidSubmission}
+          className="w-full sm:w-auto justify-center px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-black shadow-md shadow-indigo-500/20 transition-all active:scale-95 flex items-center gap-2 cursor-pointer"
         >
           {isScoring ? (
             <>
@@ -839,7 +864,11 @@ export default function QuestionEngine({
           ) : (
             <>
               <Sparkles className="w-4 h-4 text-indigo-200" />
-              <span>Check & Score Practice Item</span>
+              <span>
+                {isSpeakingItem && !recordedAudioBlob
+                  ? "Record Audio First to Score"
+                  : "Check & Score Practice Item"}
+              </span>
             </>
           )}
         </button>

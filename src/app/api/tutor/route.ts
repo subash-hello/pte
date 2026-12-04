@@ -1,7 +1,16 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+import { verifyApprovedAuth } from "@/lib/auth";
 import { generateTutorResponse } from "@/lib/gemini";
 
-export async function POST(req: Request) {
+export async function POST(req: NextRequest) {
+  const auth = await verifyApprovedAuth(req);
+  if (!auth.user) {
+    return NextResponse.json(
+      { success: false, error: auth.errorMessage || "Unauthorized" },
+      { status: auth.errorStatus || 401 }
+    );
+  }
+
   try {
     const { messages, userMessage } = await req.json();
 

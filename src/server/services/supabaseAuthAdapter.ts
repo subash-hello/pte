@@ -174,19 +174,28 @@ export const supabaseAuthAdapter = {
   },
 
   /**
-   * Strictly authenticate user with Email & Password via Supabase Auth
+   * Strictly authenticate user with Email & Password via Supabase Auth (fast path, no listUsers on every login)
    */
   async signIn(email: string, pass: string): Promise<{ success: boolean; user?: AdaptedUser; error?: string }> {
-    await this.seedInitialUsers();
-
     const normalizedEmail = email.toLowerCase().trim();
     const candidatePass = pass.trim();
 
     try {
-      const { data: authData, error: authError } = await supabaseAdmin.auth.signInWithPassword({
+      let { data: authData, error: authError } = await supabaseAdmin.auth.signInWithPassword({
         email: normalizedEmail,
         password: candidatePass,
       });
+
+      // Only seed the primary admin account on first boot if admin@pte.ai fails initial login
+      if (authError && normalizedEmail === 'admin@pte.ai') {
+        await this.seedInitialUsers();
+        const retry = await supabaseAdmin.auth.signInWithPassword({
+          email: normalizedEmail,
+          password: candidatePass,
+        });
+        authData = retry.data;
+        authError = retry.error;
+      }
 
       if (!authError && authData?.user) {
         const adapted = formatSupabaseUser(authData.user);

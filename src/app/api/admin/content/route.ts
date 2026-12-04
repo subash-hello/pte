@@ -15,58 +15,101 @@ export async function GET(request: NextRequest) {
     }
 
     if (section && section !== 'all') {
-      results = results.filter(q => (q.section || '').toLowerCase() === section.toLowerCase());
+      results = results.filter((q) => (q.section || '').toLowerCase() === section.toLowerCase());
     }
     if (type) {
-      results = results.filter(q => (q.type || '').toLowerCase().includes(type.toLowerCase()));
+      results = results.filter((q) => (q.type || '').toLowerCase().includes(type.toLowerCase()));
     }
     if (search) {
       const s = search.toLowerCase();
       results = results.filter(
-        q =>
+        (q) =>
           (q.title || '').toLowerCase().includes(s) ||
           (q.code || '').toLowerCase().includes(s)
       );
     }
 
-    return NextResponse.json({ success: true, questions: results });
-  } catch (error: any) {
-    return NextResponse.json({ success: true, questions: INITIAL_QUESTION_ITEMS });
+    return NextResponse.json({ success: true, items: results, questions: results });
+  } catch {
+    return NextResponse.json({ success: true, items: INITIAL_QUESTION_ITEMS, questions: INITIAL_QUESTION_ITEMS });
   }
 }
 
 export async function POST(request: NextRequest) {
   const adminUser = await verifyAdminAuth(request);
   if (!adminUser) {
-    return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 });
+    return NextResponse.json({ success: false, message: 'Unauthorized: Admin access required.' }, { status: 401 });
   }
 
   try {
     const body = await request.json();
-    const { code, section, type, title, difficulty, promptText, referenceAnswer, keywords } = body;
+    const {
+      code,
+      section,
+      type,
+      title,
+      difficulty,
+      promptText,
+      referenceAnswer,
+      keywords,
+      options,
+      audioUrl,
+      imageUrl,
+    } = body;
 
-    if (!section || !type || !title || !promptText) {
-      return NextResponse.json({ success: false, message: 'Missing required question fields' }, { status: 400 });
+    // P1 #8 & #9: Block publishing incomplete items with clear validation errors
+    if (!section || !type || !title || !String(title).trim()) {
+      return NextResponse.json(
+        { success: false, message: 'Section, Task Type, and Question Title are required.' },
+        { status: 400 }
+      );
+    }
+    if (!promptText || String(promptText).trim().length < 10) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: 'Prompt Text / Passage must be at least 10 characters long before publishing.',
+        },
+        { status: 400 }
+      );
     }
 
-    const itemCode = code || `${section.substring(0, 2).toUpperCase()}-${Math.floor(100 + Math.random() * 900)}`;
+    const typeLower = String(type).toLowerCase();
+    if (typeLower.includes('mcq') || typeLower.includes('multiple choice')) {
+      if (!Array.isArray(options) || options.length < 2) {
+        return NextResponse.json(
+          { success: false, message: 'Multiple Choice items require at least 2 answer options.' },
+          { status: 400 }
+        );
+      }
+    }
+
+    const itemCode =
+      (code && String(code).trim()) ||
+      `${String(section).substring(0, 2).toUpperCase()}-${Math.floor(100 + Math.random() * 900)}`;
 
     const newQ = await supabaseStore.insertItem('question_items', {
       _id: `q_${Date.now()}`,
       code: itemCode,
-      section: section.toLowerCase(),
-      type,
-      title,
+      section: String(section).toLowerCase(),
+      type: String(type).trim(),
+      title: String(title).trim(),
       difficulty: difficulty || 'Medium',
-      promptText,
+      promptText: String(promptText).trim(),
       referenceAnswer: referenceAnswer || '',
-      keywords: keywords || [],
+      keywords: Array.isArray(keywords) ? keywords : [],
+      options: Array.isArray(options) ? options : [],
+      audioUrl: audioUrl || '',
+      imageUrl: imageUrl || '',
       testedCount: 0,
       isActive: true,
     });
 
-    return NextResponse.json({ success: true, question: newQ }, { status: 201 });
+    return NextResponse.json({ success: true, item: newQ, question: newQ }, { status: 201 });
   } catch (error: any) {
-    return NextResponse.json({ success: false, message: error.message }, { status: 500 });
+    return NextResponse.json(
+      { success: false, message: error.message || 'Failed to save item to Supabase.' },
+      { status: 500 }
+    );
   }
 }

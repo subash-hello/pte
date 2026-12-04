@@ -138,7 +138,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const [isMobile, setIsMobile] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [user, setUser] = useState<any>(null);
-  const [streak, setStreak] = useState(1);
+  const [authChecked, setAuthChecked] = useState(false);
+  const [streak, setStreak] = useState(0);
   const [xp, setXp] = useState(0);
 
   // Panels & Notifications
@@ -172,19 +173,19 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  // Load Session & User Data with strict authentication check
+  // Load Session & User Data with strict authentication AND approval gating
   useEffect(() => {
     const current = getUser();
     if (!current) {
       router.replace('/login');
       return;
     }
-    if (current.role === 'student' && current.status === 'declined') {
+    if (current.role === 'student' && current.status !== 'approved') {
       router.replace('/approval-wait');
       return;
     }
     setUser(current);
-    setStreak(Number((current as any).streak) || 1);
+    setStreak(Number((current as any).streak) || 0);
     setXp(Number((current as any).xp) || 0);
 
     authFetch('/api/auth/me')
@@ -197,17 +198,25 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         }
         const token = getToken();
         if (token) setSession(token, data.user);
+        if (data.user.role === 'student' && data.user.status !== 'approved') {
+          router.replace('/approval-wait');
+          return;
+        }
         setUser(data.user);
-        setStreak(Number(data.user.streak) || 1);
+        setStreak(Number(data.user.streak) || 0);
         setXp(Number(data.user.xp) || 0);
-        if (data.user.role === 'student' && data.user.status === 'declined') {
+        setAuthChecked(true);
+      })
+      .catch(() => {
+        if (current.role !== 'student' || current.status === 'approved') {
+          setAuthChecked(true);
+        } else {
           router.replace('/approval-wait');
         }
-      })
-      .catch(() => {});
+      });
 
     authFetch('/api/notifications')
-      .then((res) => res.json())
+      .then((res) => (res.ok ? res.json() : { notifications: [] }))
       .then((d) => {
         if (Array.isArray(d.notifications)) {
           setNotifications(d.notifications);
@@ -294,6 +303,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   };
 
   const userInitial = user?.name ? user.name.charAt(0).toUpperCase() : 'U';
+
+  if (!authChecked) {
+    return (
+      <div className="min-h-dvh flex items-center justify-center bg-[#f4f5fa] text-slate-600 text-xs font-bold">
+        Verifying your account access...
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex flex-col font-sans gradient-mesh-bg">

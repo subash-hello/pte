@@ -31,14 +31,10 @@ export default function LoginPage() {
   const [error, setError] = useState('');
   const [securityAlert, setSecurityAlert] = useState<string | null>(null);
 
-  // Forgot Password Modal States
+  // Forgot Password Modal States (Inbox-only via Supabase Auth)
   const [showResetModal, setShowResetModal] = useState(false);
   const [resetEmail, setResetEmail] = useState('');
-  const [resetCode, setResetCode] = useState('');
-  const [newPassword, setNewPassword] = useState('');
-  const [resetStep, setResetStep] = useState<1 | 2>(1);
   const [resetLoading, setResetLoading] = useState(false);
-  const [demoCode, setDemoCode] = useState<string | null>(null);
   const [resetSuccessMsg, setResetSuccessMsg] = useState('');
   const [resetErrorMsg, setResetErrorMsg] = useState('');
 
@@ -92,6 +88,8 @@ export default function LoginPage() {
 
       if (data.user.role === 'super_admin' || data.user.role === 'branch_admin') {
         window.location.href = '/admin';
+      } else if (data.user.status !== 'approved') {
+        window.location.href = '/approval-wait';
       } else {
         window.location.href = '/dashboard';
       }
@@ -101,14 +99,15 @@ export default function LoginPage() {
     }
   };
 
-  const handleRequestResetCode = async (e: React.FormEvent) => {
+  const handleRequestResetLink = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!resetEmail) {
-      setResetErrorMsg('Please enter your registered email address');
+    if (!resetEmail || !resetEmail.includes('@')) {
+      setResetErrorMsg('Please enter a valid email address.');
       return;
     }
     setResetLoading(true);
     setResetErrorMsg('');
+    setResetSuccessMsg('');
     try {
       const res = await fetch('/api/auth/forgot-password', {
         method: 'POST',
@@ -116,60 +115,14 @@ export default function LoginPage() {
         body: JSON.stringify({ email: resetEmail.trim().toLowerCase() }),
       });
       const data = await res.json();
-      if (!res.ok || !data.success) {
-        throw new Error(data.message || 'Failed to generate verification code.');
-      }
-      if (data.demoCode) {
-        setDemoCode(data.demoCode);
-      }
-      setResetStep(2);
-    } catch (err: any) {
-      setResetErrorMsg(err.message || 'Failed to request reset code.');
-    } finally {
-      setResetLoading(false);
-    }
-  };
-
-  const handleResetPassword = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!resetCode || !newPassword) {
-      setResetErrorMsg('Please enter both the verification code and your new password');
-      return;
-    }
-    if (newPassword.length < 6) {
-      setResetErrorMsg('Password must be at least 6 characters');
-      return;
-    }
-
-    setResetLoading(true);
-    setResetErrorMsg('');
-    try {
-      const res = await fetch('/api/auth/reset-password', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: resetEmail.trim().toLowerCase(),
-          code: resetCode,
-          newPassword,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok || !data.success) {
-        throw new Error(data.message || 'Failed to reset password.');
-      }
-      setResetSuccessMsg('Password updated! You can now sign in with your new password.');
-      setTimeout(() => {
-        setShowResetModal(false);
-        setPassword(newPassword);
-        setEmail(resetEmail);
-        setResetStep(1);
-        setResetCode('');
-        setNewPassword('');
-        setDemoCode(null);
-        setResetSuccessMsg('');
-      }, 1200);
-    } catch (err: any) {
-      setResetErrorMsg(err.message || 'Failed to reset password.');
+      setResetSuccessMsg(
+        data.message ||
+          'If an account exists for that email address, a password reset link has been sent to your inbox.'
+      );
+    } catch {
+      setResetSuccessMsg(
+        'If an account exists for that email address, a password reset link has been sent to your inbox.'
+      );
     } finally {
       setResetLoading(false);
     }
@@ -321,58 +274,6 @@ export default function LoginPage() {
           </button>
         </form>
 
-        {/* Or continue with divider */}
-        <div className="relative my-6">
-          <div className="absolute inset-0 flex items-center">
-            <div className="w-full border-t border-slate-200/90" />
-          </div>
-          <div className="relative flex justify-center text-xs">
-            <span className="px-3 bg-[#f3f5fb] text-slate-400 font-medium">Or continue with</span>
-          </div>
-        </div>
-
-        {/* Sign in with Google matching masterieltsai.com */}
-        <button
-          type="button"
-          onClick={async () => {
-            setError('');
-            try {
-              const { supabaseClient } = await import('@/server/db/supabase');
-              const { error: oauthErr } = await supabaseClient.auth.signInWithOAuth({
-                provider: 'google',
-                options: { redirectTo: `${window.location.origin}/login` },
-              });
-              if (oauthErr) throw oauthErr;
-            } catch (err: any) {
-              setError(
-                err.message ||
-                  'Google Sign-In is not enabled for this workspace yet. Please sign in with your Email & Password.'
-              );
-            }
-          }}
-          className="w-full py-3.5 px-4 bg-[#384152] hover:bg-[#2c3444] text-white font-bold text-sm rounded-xl shadow-lg shadow-slate-900/15 transition-all flex items-center justify-center gap-2.5 cursor-pointer"
-        >
-          <svg className="w-4 h-4" viewBox="0 0 24 24">
-            <path
-              fill="#EA4335"
-              d="M12 5c1.6 0 3 .6 4.1 1.7l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"
-            />
-            <path
-              fill="#4285F4"
-              d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"
-            />
-            <path
-              fill="#FBBC05"
-              d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.5s.2-1.7.4-2.5L1.6 7C.6 9 0 11.2 0 13.5s.6 4.5 1.6 6.5l3.7-2.9z"
-            />
-            <path
-              fill="#34A853"
-              d="M12 24c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.9C3.5 21.4 7.4 24 12 24z"
-            />
-          </svg>
-          <span>Sign in with Google</span>
-        </button>
-
         {/* Bottom Signup Prompt */}
         <p className="mt-6 text-center text-[13px] font-medium text-slate-500">
           Don&apos;t have a student account?{' '}
@@ -417,9 +318,7 @@ export default function LoginPage() {
                 <div>
                   <h3 className="text-lg font-black text-slate-900">Reset Password</h3>
                   <p className="text-xs text-slate-500 font-medium">
-                    {resetStep === 1
-                      ? 'Enter your email to generate a 6-digit recovery code'
-                      : 'Enter verification code and set your new password'}
+                    We will email a secure password reset link to your inbox.
                   </p>
                 </div>
               </div>
@@ -430,15 +329,25 @@ export default function LoginPage() {
                 </div>
               )}
 
-              {resetSuccessMsg && (
-                <div className="mb-4 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 shrink-0" />
-                  <span>{resetSuccessMsg}</span>
+              {resetSuccessMsg ? (
+                <div className="space-y-4">
+                  <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold leading-relaxed flex items-start gap-2.5">
+                    <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-emerald-600" />
+                    <span>{resetSuccessMsg}</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowResetModal(false);
+                      setResetSuccessMsg('');
+                    }}
+                    className="w-full py-3 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl cursor-pointer"
+                  >
+                    Back to Sign In
+                  </button>
                 </div>
-              )}
-
-              {resetStep === 1 ? (
-                <form onSubmit={handleRequestResetCode} className="space-y-4">
+              ) : (
+                <form onSubmit={handleRequestResetLink} className="space-y-4">
                   <div>
                     <label className="block text-[11px] font-extrabold text-slate-600 uppercase tracking-wider mb-1.5">
                       Registered Email Address
@@ -448,7 +357,7 @@ export default function LoginPage() {
                       value={resetEmail}
                       onChange={(e) => setResetEmail(e.target.value)}
                       required
-                      placeholder="Enter your student or branch email"
+                      placeholder="Enter your email address"
                       className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-900 focus:outline-none focus:border-indigo-600 focus:bg-white"
                     />
                   </div>
@@ -458,64 +367,8 @@ export default function LoginPage() {
                     disabled={resetLoading}
                     className="w-full py-3.5 bg-gradient-to-r from-[#5b65f5] to-[#7c5dfa] hover:from-[#4f58e8] hover:to-[#6d4ef0] text-white font-bold text-xs rounded-xl shadow-md cursor-pointer disabled:opacity-60"
                   >
-                    {resetLoading ? 'Generating Recovery Code...' : 'Send Verification Code'}
+                    {resetLoading ? 'Sending Reset Link...' : 'Send Reset Link to Email'}
                   </button>
-                </form>
-              ) : (
-                <form onSubmit={handleResetPassword} className="space-y-4">
-                  {demoCode && (
-                    <div className="p-3.5 bg-indigo-50 rounded-xl border border-indigo-200 flex items-center justify-between">
-                      <span className="text-xs font-bold text-slate-700">Instant Verification Code:</span>
-                      <span className="text-sm font-mono font-black text-indigo-700 tracking-widest">
-                        {demoCode}
-                      </span>
-                    </div>
-                  )}
-
-                  <div>
-                    <label className="block text-[11px] font-extrabold text-slate-600 uppercase tracking-wider mb-1.5">
-                      6-Digit Reset Code
-                    </label>
-                    <input
-                      type="text"
-                      value={resetCode}
-                      onChange={(e) => setResetCode(e.target.value)}
-                      required
-                      placeholder="e.g. 482910"
-                      className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono font-bold text-slate-900 tracking-wider focus:outline-none focus:border-indigo-600 focus:bg-white"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-[11px] font-extrabold text-slate-600 uppercase tracking-wider mb-1.5">
-                      New Password (Min 6 Characters)
-                    </label>
-                    <input
-                      type="password"
-                      value={newPassword}
-                      onChange={(e) => setNewPassword(e.target.value)}
-                      required
-                      placeholder="Enter new password"
-                      className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-900 focus:outline-none focus:border-indigo-600 focus:bg-white"
-                    />
-                  </div>
-
-                  <div className="flex gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setResetStep(1)}
-                      className="px-4 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl cursor-pointer"
-                    >
-                      Back
-                    </button>
-                    <button
-                      type="submit"
-                      disabled={resetLoading}
-                      className="flex-1 py-3 bg-gradient-to-r from-[#5b65f5] to-[#7c5dfa] text-white font-bold text-xs rounded-xl shadow-md cursor-pointer disabled:opacity-60"
-                    >
-                      {resetLoading ? 'Updating Password...' : 'Save Password & Sign In'}
-                    </button>
-                  </div>
                 </form>
               )}
             </motion.div>

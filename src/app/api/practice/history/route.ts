@@ -1,12 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { extractUserFromRequest } from '@/lib/auth';
+import { verifyApprovedAuth } from '@/lib/auth';
 import { supabaseStore } from '@/server/db/supabaseStore';
 
 export async function GET(request: NextRequest) {
-  const authUser = await extractUserFromRequest(request);
-  if (!authUser) {
-    return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 });
+  const auth = await verifyApprovedAuth(request);
+  if (!auth.user) {
+    return NextResponse.json(
+      { success: false, message: auth.errorMessage || 'Unauthorized', history: [] },
+      { status: auth.errorStatus || 401 }
+    );
   }
+  const authUser = auth.user;
 
   const { searchParams } = new URL(request.url);
   const section = searchParams.get('section');
